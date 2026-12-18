@@ -2263,31 +2263,6 @@ class AplikasiMalacsi(ctk.CTk):
         except Exception as e:
             messagebox.showerror("Gagal Mencetak", f"Terjadi kesalahan saat membuat laporan:\n{e}")
 
-    def _gaya_tabel(self, tabel, font_sans):
-        warna_header = tema.warna_terang(tema.SIDEBAR)
-        warna_putih = tema.warna_terang(tema.TEKS_TERANG)
-        warna_latar = tema.warna_terang(tema.KARTU_NETRAL)
-        warna_garis = tema.warna_terang(tema.GRAFIK_GRID)
-        warna_teks = tema.warna_terang(tema.TEKS_UTAMA)
-
-        for (baris_i, kolom_i), cell in tabel.get_celld().items():
-            if baris_i == 0:
-                cell.set_facecolor(warna_header)
-                cell.set_text_props(
-                    weight="bold", color=warna_putih, fontfamily=font_sans,
-                )
-                cell.visible_edges = ""
-                cell.set_linewidth(0)
-            else:
-                cell.set_facecolor(warna_latar)
-                cell.set_text_props(color=warna_teks, fontfamily=font_sans)
-                cell.visible_edges = "B"
-                cell.set_edgecolor(warna_garis)
-                cell.set_linewidth(0.45)
-            cell.PAD = 0.035
-            if kolom_i in (0, 2, 3):
-                cell._loc = "center"
-
     def _gambar_laporan_satu_halaman(self, path_simpan, nama_user):
         import matplotlib.pyplot as plt
         from matplotlib import font_manager
@@ -2350,27 +2325,57 @@ class AplikasiMalacsi(ctk.CTk):
             for matkul in self.state_riwayat.get(f"Semester {i}", [])
         ]
         jumlah_baris_hal_pertama = 10
-        jumlah_baris_lanjutan = 36
+        jumlah_baris_lanjutan = 27
         potongan_baris = [semua_baris[:jumlah_baris_hal_pertama]]
         sisa_baris = semua_baris[jumlah_baris_hal_pertama:]
         while sisa_baris:
             potongan_baris.append(sisa_baris[:jumlah_baris_lanjutan])
             sisa_baris = sisa_baris[jumlah_baris_lanjutan:]
-        kolom = ["SEM", "MATA KULIAH", "SKS", "NILAI"]
 
-        def tambah_tabel(ax_tabel, baris, ukuran_font):
-            ax_tabel.axis("off")
-            tabel = ax_tabel.table(
-                cellText=baris,
-                colLabels=kolom,
-                cellLoc="left",
-                colLoc="left",
-                colWidths=[0.12, 0.56, 0.14, 0.18],
-                bbox=[0, 0, 1, 1],
+        def tambah_tabel(ax, baris, posisi_atas, tinggi_baris, tinggi_header, ukuran_font):
+            x_kiri, lebar_tabel = 0.05, 0.90
+            batas_kolom = (0, 0.12, 0.68, 0.82, 1)
+            bawah_header = posisi_atas - tinggi_header
+            ax.add_patch(
+                Rectangle(
+                    (x_kiri, bawah_header), lebar_tabel, tinggi_header,
+                    transform=ax.transAxes,
+                    facecolor=warna_navy,
+                    edgecolor=warna_navy,
+                    linewidth=0,
+                )
             )
-            tabel.auto_set_font_size(False)
-            tabel.set_fontsize(ukuran_font)
-            self._gaya_tabel(tabel, font_sans)
+            for index, label in enumerate(("SEM", "MATA KULIAH", "SKS", "NILAI")):
+                kiri = x_kiri + lebar_tabel * batas_kolom[index]
+                kanan = x_kiri + lebar_tabel * batas_kolom[index + 1]
+                rata = "left" if index == 1 else "center"
+                x_teks = kiri + 0.012 if index == 1 else (kiri + kanan) / 2
+                ax.text(
+                    x_teks, bawah_header + tinggi_header / 2, label,
+                    transform=ax.transAxes, fontsize=ukuran_font,
+                    color=warna_header_teks, fontweight="bold",
+                    fontfamily=font_sans, ha=rata, va="center",
+                )
+
+            for index_baris, baris in enumerate(baris):
+                atas_baris = bawah_header - index_baris * tinggi_baris
+                tengah_baris = atas_baris - tinggi_baris / 2
+                for index_kolom, nilai in enumerate(baris):
+                    kiri = x_kiri + lebar_tabel * batas_kolom[index_kolom]
+                    kanan = x_kiri + lebar_tabel * batas_kolom[index_kolom + 1]
+                    rata = "left" if index_kolom == 1 else "center"
+                    x_teks = kiri + 0.012 if index_kolom == 1 else (kiri + kanan) / 2
+                    ax.text(
+                        x_teks, tengah_baris, nilai,
+                        transform=ax.transAxes, fontsize=ukuran_font,
+                        color=warna_teks, fontfamily=font_sans,
+                        ha=rata, va="center",
+                    )
+                ax.plot(
+                    [x_kiri, x_kiri + lebar_tabel],
+                    [atas_baris - tinggi_baris, atas_baris - tinggi_baris],
+                    transform=ax.transAxes, color=warna_garis, linewidth=0.45,
+                )
 
         with Image.open(resource_path("acadify.ico")) as berkas_logo:
             gambar_logo = berkas_logo.convert("RGBA")
@@ -2396,64 +2401,79 @@ class AplikasiMalacsi(ctk.CTk):
                     ax_induk.set_facecolor(warna_putih)
                     ax_induk.axis("off")
 
-                    ax_induk.add_patch(
-                        Rectangle(
-                            (0, 0.875), 1, 0.125,
-                            transform=ax_induk.transAxes,
-                            facecolor=warna_navy,
-                            edgecolor=warna_navy,
-                            linewidth=0,
+                    if nomor_halaman == 1:
+                        x_logo, lebar_logo, jarak_logo = 0.05, 0.05, 0.015
+                        x_teks = x_logo + lebar_logo + jarak_logo
+                        y_logo, tinggi_logo = 0.939, 0.036
+                        ax_induk.add_patch(
+                            Rectangle(
+                                (0, 0.875), 1, 0.125,
+                                transform=ax_induk.transAxes,
+                                facecolor=warna_navy,
+                                edgecolor=warna_navy,
+                                linewidth=0,
+                            )
                         )
-                    )
-                    ax_induk.add_patch(
-                        FancyBboxPatch(
-                            (0.05, 0.919), 0.05, 0.036,
-                            boxstyle="round,pad=0,rounding_size=0.006",
-                            transform=ax_induk.transAxes,
-                            facecolor=warna_putih,
-                            edgecolor=warna_putih,
-                            linewidth=0,
+                        ax_induk.add_patch(
+                            FancyBboxPatch(
+                                (x_logo, y_logo - tinggi_logo / 2),
+                                lebar_logo, tinggi_logo,
+                                boxstyle="round,pad=0,rounding_size=0.006",
+                                transform=ax_induk.transAxes,
+                                facecolor=warna_putih,
+                                edgecolor=warna_putih,
+                                linewidth=0,
+                            )
                         )
-                    )
-                    ax_induk.add_artist(
-                        AnnotationBbox(
-                            OffsetImage(gambar_logo, zoom=0.14),
-                            (0.075, 0.937),
-                            xycoords="axes fraction",
-                            frameon=False,
-                            pad=0,
+                        ax_induk.add_artist(
+                            AnnotationBbox(
+                                OffsetImage(gambar_logo, zoom=0.18),
+                                (x_logo + lebar_logo / 2, y_logo),
+                                xycoords="axes fraction",
+                                frameon=False,
+                                pad=0,
+                            )
                         )
-                    )
-                    ax_induk.text(
-                        0.115, 0.973, "A C A D I F Y",
-                        fontsize=8.5, color=warna_header_teks,
-                        fontweight="bold", fontfamily=font_serif, va="top",
-                    )
-                    ax_induk.text(
-                        0.115, 0.936, "Laporan Progres Akademik",
-                        fontsize=20, color=warna_header_teks,
-                        fontweight="bold", fontfamily=font_serif, va="center",
-                    )
-                    ax_induk.plot(
-                        [0.77, 0.93], [0.958, 0.958],
-                        color=warna_header_teks, linewidth=0.8,
-                    )
-                    ax_induk.text(
-                        0.77, 0.936, "ACADEMIC REPORT",
-                        fontsize=8, color=warna_header_teks,
-                        fontweight="bold", fontfamily=font_sans, va="center",
-                    )
+                        ax_induk.text(
+                            x_teks, 0.967, "A C A D I F Y",
+                            fontsize=8.5, color=warna_header_teks,
+                            fontweight="bold", fontfamily=font_serif, va="top",
+                        )
+                        ax_induk.text(
+                            x_teks, 0.925, "Laporan Progres Akademik",
+                            fontsize=20, color=warna_header_teks,
+                            fontweight="bold", fontfamily=font_serif, va="center",
+                        )
+                        ax_induk.plot(
+                            [0.77, 0.93], [0.955, 0.955],
+                            color=warna_header_teks, linewidth=0.8,
+                        )
+                        ax_induk.text(
+                            0.77, 0.927, "ACADEMIC REPORT",
+                            fontsize=8, color=warna_header_teks,
+                            fontweight="bold", fontfamily=font_sans, va="center",
+                        )
+                    else:
+                        ax_induk.text(
+                            0.05, 0.96, "ACADIFY \u00b7 Laporan Progres Akademik",
+                            fontsize=13, color=warna_navy,
+                            fontweight="bold", fontfamily=font_serif, va="top",
+                        )
+                        ax_induk.plot(
+                            [0.05, 0.95], [0.936, 0.936],
+                            color=warna_garis, linewidth=0.65,
+                        )
 
                     if nomor_halaman == 1:
                         ax_induk.text(
-                            0.05, 0.858, "STUDENT INFORMATION",
+                            0.05, 0.848, "STUDENT INFORMATION",
                             fontsize=8, color=warna_aksen,
                             fontweight="bold", fontfamily=font_sans, va="top",
                         )
                         gap_x, gap_y = 0.018, 0.014
                         lebar_kotak = (0.90 - gap_x) / 2
                         tinggi_kotak = 0.062
-                        y_bawah = 0.70
+                        y_bawah = 0.688
                         y_atas = y_bawah + tinggi_kotak + gap_y
                         informasi = (
                             (0.05, y_atas, "NAMA MAHASISWA", nama_lengkap),
@@ -2632,8 +2652,13 @@ class AplikasiMalacsi(ctk.CTk):
                             fontweight="bold", fontfamily=font_sans, va="top",
                         )
                         if baris_halaman:
-                            ax_tabel = fig.add_axes([0.05, 0.075, 0.90, 0.178])
-                            tambah_tabel(ax_tabel, baris_halaman, 7.5)
+                            tambah_tabel(
+                                ax_induk, baris_halaman,
+                                posisi_atas=0.253,
+                                tinggi_baris=0.014,
+                                tinggi_header=0.018,
+                                ukuran_font=7.5,
+                            )
                         else:
                             ax_induk.text(
                                 0.07, 0.235, "Belum ada data nilai.",
@@ -2642,16 +2667,17 @@ class AplikasiMalacsi(ctk.CTk):
                             )
                     else:
                         ax_induk.text(
-                            0.06, 0.817, "ACADEMIC COURSE RECORD · CONTINUED",
-                            fontsize=11, color=warna_teks,
+                            0.05, 0.916, "ACADEMIC COURSE RECORD · CONTINUED",
+                            fontsize=8.5, color=warna_sekunder,
                             fontweight="bold", fontfamily=font_sans, va="top",
                         )
-                        ax_induk.plot(
-                            [0.06, 0.94], [0.795, 0.795],
-                            color=warna_aksen, linewidth=0.8,
+                        tambah_tabel(
+                            ax_induk, baris_halaman,
+                            posisi_atas=0.89,
+                            tinggi_baris=0.028,
+                            tinggi_header=0.032,
+                            ukuran_font=8,
                         )
-                        ax_tabel = fig.add_axes([0.06, 0.085, 0.88, 0.69])
-                        tambah_tabel(ax_tabel, baris_halaman, 8)
 
                     ax_induk.plot(
                         [0.06, 0.94], [0.055, 0.055],

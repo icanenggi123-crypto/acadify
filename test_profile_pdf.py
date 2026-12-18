@@ -46,7 +46,6 @@ class TestAcademicReportPdf(unittest.TestCase):
             nama_lengkap = "Nama Mahasiswa"
             nama_user = "Panggilan"
             nim = ""
-            _gaya_tabel = main.AplikasiMalacsi._gaya_tabel
 
         figures = []
 
@@ -83,7 +82,10 @@ class TestAcademicReportPdf(unittest.TestCase):
         self.assertTrue(
             all(text.get_text() != "Bahaya" for text in ax_induk.texts)
         )
-        badge = ax_induk.patches[-1]
+        badge = next(
+            patch for patch in ax_induk.patches
+            if abs(patch.get_width() - 0.088) < 1e-9
+        )
         self.assertAlmostEqual(badge.get_width(), 0.088)
         self.assertAlmostEqual(badge.get_height(), 0.022)
         self.assertEqual(badge.get_alpha(), 1.0)
@@ -113,7 +115,6 @@ class TestAcademicReportPdf(unittest.TestCase):
             nama_lengkap = "nama mahasiswa"
             nama_user = "Panggilan"
             nim = ""
-            _gaya_tabel = main.AplikasiMalacsi._gaya_tabel
 
         figures = []
         savefig_original = PdfPages.savefig
@@ -160,17 +161,49 @@ class TestAcademicReportPdf(unittest.TestCase):
             nama_lengkap = "Nama Lengkap Mahasiswa"
             nama_user = "Panggilan"
             nim = "1234567890"
-            _gaya_tabel = main.AplikasiMalacsi._gaya_tabel
+
+        figures = []
+        savefig_original = PdfPages.savefig
+
+        def capture_figure(pdf, figure, **kwargs):
+            figures.append(figure)
+            return savefig_original(pdf, figure, **kwargs)
 
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "laporan.pdf"
-            main.AplikasiMalacsi._gambar_laporan_satu_halaman(
-                FakeApp(), str(path), "Panggilan"
-            )
+            with patch(
+                "matplotlib.backends.backend_pdf.PdfPages.savefig",
+                new=capture_figure,
+            ):
+                main.AplikasiMalacsi._gambar_laporan_satu_halaman(
+                    FakeApp(), str(path), "Panggilan"
+                )
             content = path.read_bytes()
 
         self.assertTrue(content.startswith(b"%PDF-"))
         self.assertEqual(len(re.findall(rb"/Type\s*/Page\b", content)), 3)
+        halaman_lanjutan = figures[-1].axes[0]
+        self.assertIn(
+            "ACADIFY · Laporan Progres Akademik",
+            [text.get_text() for text in halaman_lanjutan.texts],
+        )
+        self.assertTrue(
+            {"SEM", "MATA KULIAH", "SKS", "NILAI"}.issubset(
+                {text.get_text() for text in halaman_lanjutan.texts}
+            )
+        )
+        posisi_baris = [
+            text.get_position()[1]
+            for text in halaman_lanjutan.texts
+            if text.get_text().startswith("Mata Kuliah")
+        ]
+        self.assertEqual(len(posisi_baris), 11)
+        self.assertTrue(
+            all(
+                abs(posisi_baris[index] - posisi_baris[index + 1] - 0.028) < 1e-9
+                for index in range(len(posisi_baris) - 1)
+            )
+        )
 
 
 if __name__ == "__main__":
