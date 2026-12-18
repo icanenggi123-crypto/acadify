@@ -9,8 +9,12 @@ import matplotlib
 
 matplotlib.use("Agg", force=True)
 
+from matplotlib import colors as mpl_colors
+from matplotlib.backends.backend_pdf import PdfPages
+
 import database
 import main
+import tema
 
 
 class TestProfileCompatibility(unittest.TestCase):
@@ -27,6 +31,73 @@ class TestProfileCompatibility(unittest.TestCase):
 
 
 class TestAcademicReportPdf(unittest.TestCase):
+    def test_summary_badge_and_graph_omit_ungraded_semesters(self):
+        class Dropdown:
+            def get(self):
+                return "Semester 3"
+
+        class FakeApp:
+            state_riwayat = {
+                "Semester 1": [{"nama": "Aljabar", "sks": 3, "nilai": "C"}],
+                "Semester 2": [{"nama": "Kalkulus", "sks": 3, "nilai": "-"}],
+                "Semester 3": [{"nama": "Geometri", "sks": 3, "nilai": "C"}],
+            }
+            dropdown_semester = Dropdown()
+            nama_lengkap = "Nama Mahasiswa"
+            nama_user = "Panggilan"
+            nim = ""
+            _gaya_tabel = main.AplikasiMalacsi._gaya_tabel
+
+        figures = []
+
+        def capture_figure(_pdf, figure, **_kwargs):
+            figures.append(figure)
+
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "laporan.pdf"
+            with patch(
+                "matplotlib.backends.backend_pdf.PdfPages.savefig",
+                new=capture_figure,
+            ):
+                main.AplikasiMalacsi._gambar_laporan_satu_halaman(
+                    FakeApp(), str(path), "Panggilan"
+                )
+
+        ax_induk, ax_grafik = figures[0].axes[:2]
+        self.assertEqual(
+            [label.get_text() for label in ax_grafik.get_xticklabels()],
+            ["S1", "S3"],
+        )
+        self.assertEqual(
+            [text.get_text() for text in ax_grafik.texts],
+            ["2,00", "2,00"],
+        )
+        self.assertEqual(
+            [
+                text.get_text()
+                for text in ax_induk.texts
+                if text.get_text().startswith("IPK ")
+            ],
+            ["IPK 2,00 · SKS 6/60 · D 0/9"],
+        )
+        self.assertTrue(
+            all(text.get_text() != "Bahaya" for text in ax_induk.texts)
+        )
+        badge = ax_induk.patches[-1]
+        self.assertAlmostEqual(badge.get_width(), 0.088)
+        self.assertAlmostEqual(badge.get_height(), 0.022)
+        self.assertEqual(badge.get_alpha(), 1.0)
+        self.assertEqual(
+            badge.get_facecolor(),
+            mpl_colors.to_rgba(tema.warna_terang(tema.STATUS_BAHAYA)),
+        )
+        row_texts = [
+            text for text in ax_induk.texts
+            if text.get_text() in ("SESI PROGRAM", "Waspada")
+            or text.get_text().startswith("IPK 2,00 ·")
+        ]
+        self.assertEqual({text.get_position()[1] for text in row_texts}, {0.529})
+
     def test_single_semester_report_renders_one_page(self):
         class Dropdown:
             def get(self):
@@ -44,15 +115,29 @@ class TestAcademicReportPdf(unittest.TestCase):
             nim = ""
             _gaya_tabel = main.AplikasiMalacsi._gaya_tabel
 
+        figures = []
+        savefig_original = PdfPages.savefig
+
+        def capture_figure(pdf, figure, **kwargs):
+            figures.append(figure)
+            return savefig_original(pdf, figure, **kwargs)
+
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "laporan.pdf"
-            main.AplikasiMalacsi._gambar_laporan_satu_halaman(
-                FakeApp(), str(path), "Panggilan"
-            )
+            with patch(
+                "matplotlib.backends.backend_pdf.PdfPages.savefig",
+                new=capture_figure,
+            ):
+                main.AplikasiMalacsi._gambar_laporan_satu_halaman(
+                    FakeApp(), str(path), "Panggilan"
+                )
             content = path.read_bytes()
 
         self.assertTrue(content.startswith(b"%PDF-"))
         self.assertEqual(len(re.findall(rb"/Type\s*/Page\b", content)), 1)
+        graph_axis = figures[0].axes[1]
+        self.assertEqual(graph_axis.get_xlim(), (0.5, 1.5))
+        self.assertEqual([text.get_text() for text in graph_axis.texts], ["4,00"])
 
     def test_course_records_continue_on_additional_a4_pages(self):
         class Dropdown:

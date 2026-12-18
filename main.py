@@ -2487,30 +2487,31 @@ class AplikasiMalacsi(ctk.CTk):
                             if status["status_keseluruhan"] in warna_status
                             else "Belum ada data"
                         )
-                        warna_badge = warna_status.get(status_teks, warna_sekunder)
+                        warna_badge = {
+                            "Aman": tema.warna_terang(tema.STATUS_AMAN),
+                            "Waspada": tema.warna_terang(tema.STATUS_BAHAYA),
+                        }.get(status_teks, warna_sekunder)
                         ringkasan_sesi = (
                             f"IPK {status['ipk']:.2f}".replace(".", ",")
-                            + f"  ·  SKS {status['sks_lulus']}/{logic.SP_SKS_MIN}"
-                            + f"  ·  D {status['sks_d']}/{logic.SP_D_MAKS_SKS} SKS"
+                            + f" · SKS {status['sks_lulus']}/{logic.SP_SKS_MIN}"
+                            + f" · D {status['sks_d']}/{logic.SP_D_MAKS_SKS}"
                         )
                         ax_induk.text(
-                            0.05, 0.557, "SESI PROGRAM",
+                            0.05, 0.529, "SESI PROGRAM",
                             fontsize=7, color=warna_sekunder,
-                            fontweight="bold", fontfamily=font_sans, va="top",
+                            fontweight="bold", fontfamily=font_sans, va="center",
                         )
-                        lebar_badge = {
-                            "Aman": 0.078,
-                            "Waspada": 0.105,
-                        }.get(status_teks, 0.15)
-                        x_badge, y_badge, tinggi_badge = 0.05, 0.518, 0.027
+                        lebar_badge = 0.088 if status_teks in warna_status else 0.15
+                        x_badge, y_badge, tinggi_badge = 0.165, 0.518, 0.022
                         ax_induk.add_patch(
                             FancyBboxPatch(
                                 (x_badge, y_badge), lebar_badge, tinggi_badge,
-                                boxstyle="round,pad=0.002,rounding_size=0.012",
+                                boxstyle="round,pad=0,rounding_size=0.005",
                                 transform=ax_induk.transAxes,
                                 facecolor=warna_badge,
                                 edgecolor=warna_badge,
                                 linewidth=0,
+                                alpha=1.0,
                             )
                         )
                         ax_induk.text(
@@ -2535,10 +2536,19 @@ class AplikasiMalacsi(ctk.CTk):
                         )
                         ax_grafik = fig.add_axes([0.09, 0.315, 0.82, 0.15])
                         ax_grafik.set_facecolor(warna_putih)
-                        semester = [f"Semester {i}" for i in range(1, angka_sem_aktif + 1)]
-                        nilai_ips = [ips_per_sem.get(item, 0.0) for item in semester]
-                        x_pos = list(range(1, angka_sem_aktif + 1))
-                        x_labels = [f"S{i}" for i in x_pos]
+                        semester_terisi = [
+                            i
+                            for i in range(1, angka_sem_aktif + 1)
+                            if any(
+                                isinstance(matkul, dict)
+                                and matkul.get("nilai", "-") != "-"
+                                for matkul in self.state_riwayat.get(f"Semester {i}", [])
+                            )
+                        ]
+                        semester = [f"Semester {i}" for i in semester_terisi]
+                        nilai_ips = [ips_per_sem[item] for item in semester]
+                        x_pos = list(range(1, len(semester) + 1))
+                        x_labels = [f"S{i}" for i in semester_terisi]
                         ax_grafik.plot(
                             x_pos, nilai_ips, marker="o", color=warna_aksen,
                             linewidth=1.8, markersize=4.5,
@@ -2562,8 +2572,10 @@ class AplikasiMalacsi(ctk.CTk):
                         )
                         if len(x_pos) == 1:
                             ax_grafik.set_xlim(0.5, 1.5)
+                        elif x_pos:
+                            ax_grafik.set_xlim(0.7, len(x_pos) + 0.3)
                         else:
-                            ax_grafik.set_xlim(0.7, angka_sem_aktif + 0.3)
+                            ax_grafik.set_xlim(0.5, 1.5)
                         ax_grafik.set_ylim(0, 4.5)
                         ax_grafik.set_yticks((0, 1, 2, 3, 4))
                         ax_grafik.grid(
