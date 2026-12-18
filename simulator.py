@@ -324,7 +324,7 @@ class ControllerSimulator:
                 width=32,
                 height=28,
                 corner_radius=6,
-                fg_color=self._color(tema.STATUS_BAHAYA),
+                fg_color=self._color(tema.TOMBOL_HAPUS_TEKS),
                 hover_color=self._color(tema.TOMBOL_BAHAYA_HOVER),
                 text_color=self._color(tema.TEKS_TERANG),
                 command=lambda item=component: self.remove(item),

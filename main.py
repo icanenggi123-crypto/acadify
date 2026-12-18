@@ -139,6 +139,10 @@ def resource_path(relative_path):
     return os.path.join(base_path, relative_path)
 
 
+def _status_tampilan(status):
+    return "Waspada" if status == "Bahaya" else status
+
+
 class ScrollFrameMulus(ctk.CTkScrollableFrame):
     """CTkScrollableFrame dengan buffer scroll mousewheel halus dan dukungan keyboard."""
 
@@ -948,7 +952,7 @@ class AplikasiMalacsi(ctk.CTk):
 
         ctk.CTkButton(
             row, text="🗑", width=32, fg_color="transparent",
-            hover_color=tema.TOMBOL_HAPUS_HOVER, text_color=tema.STATUS_BAHAYA,
+            hover_color=tema.TOMBOL_HAPUS_HOVER, text_color=tema.TOMBOL_HAPUS_TEKS,
             command=lambda: self.hapus_tugas(t["id"]),
         ).pack(side="right", padx=(2, 10))
 
@@ -996,7 +1000,7 @@ class AplikasiMalacsi(ctk.CTk):
 
         ctk.CTkButton(
             row, text="🗑", width=32, fg_color="transparent",
-            hover_color=tema.TOMBOL_HAPUS_HOVER, text_color=tema.STATUS_BAHAYA,
+            hover_color=tema.TOMBOL_HAPUS_HOVER, text_color=tema.TOMBOL_HAPUS_TEKS,
             command=lambda: self.hapus_ujian(u["id"]),
         ).pack(side="right", padx=(2, 10))
         ctk.CTkButton(
@@ -1500,11 +1504,14 @@ class AplikasiMalacsi(ctk.CTk):
             return
 
         keseluruhan = status["status_keseluruhan"]
-        self.lbl_sp_badge.configure(text=f" {keseluruhan} ", fg_color=tema.warna_status(keseluruhan))
+        self.lbl_sp_badge.configure(
+            text=f" {_status_tampilan(keseluruhan)} ",
+            fg_color=tema.warna_status(keseluruhan),
+        )
 
         ipk_str = "*,**" if self.ipk_tersembunyi else f"{status['ipk']:.2f}".replace(".", ",")
         self.sp_baris["ipk"].configure(
-            text=f"{ipk_str} · {status['status_ipk']}",
+            text=f"{ipk_str} · {_status_tampilan(status['status_ipk'])}",
             text_color=tema.warna_status(status["status_ipk"]),
         )
         self.sp_baris["sks"].configure(
@@ -1774,10 +1781,7 @@ class AplikasiMalacsi(ctk.CTk):
             ).pack(pady=10)
             return
 
-        tampil = tugas_aktif[:MAKS]
-        sisa = len(tugas_aktif) - len(tampil)
-
-        for t in tampil:
+        for t in tugas_aktif[:MAKS]:
             row = ctk.CTkFrame(self.frame_tugas_home_isi, fg_color="transparent")
             row.pack(fill="x", pady=3)
             label, terlambat = logic.label_tenggat(t["deadline"])
@@ -1790,13 +1794,6 @@ class AplikasiMalacsi(ctk.CTk):
                 row, text=label, text_color=warna,
                 font=ctk.CTkFont(size=11, weight="bold"),
             ).pack(side="right")
-
-        if sisa > 0:
-            ctk.CTkButton(
-                self.frame_tugas_home_isi, text=f"+ {sisa} lagi", fg_color="transparent",
-                text_color=tema.AKSEN, hover_color=tema.KARTU_IPK, anchor="w",
-                command=lambda: self.tampilkan_halaman("planner"),
-            ).pack(fill="x", pady=(6, 0))
 
     def _perbarui_panel_ujian_home(self):
         for widget in self.frame_ujian_home_isi.winfo_children():
@@ -1990,7 +1987,7 @@ class AplikasiMalacsi(ctk.CTk):
 
                         ctk.CTkButton(
                             row, text="🗑", width=28, fg_color="transparent",
-                            hover_color=tema.TOMBOL_HAPUS_HOVER, text_color=tema.STATUS_BAHAYA,
+                            hover_color=tema.TOMBOL_HAPUS_HOVER, text_color=tema.TOMBOL_HAPUS_TEKS,
                             command=lambda s=nama_sem, nm=m["nama"]: self.hapus_matkul_mengulang(s, nm),
                         ).pack(side="right", padx=(0, 6))
                         dropdown.pack(side="right", padx=10)
@@ -2292,7 +2289,8 @@ class AplikasiMalacsi(ctk.CTk):
         ax_induk.text(0.695, y_kartu + h_kartu - 0.025, "Sesi Program", fontsize=11, color=w_teks_sekunder, va="top")
         if status["ada_data"]:
             ax_induk.text(
-                0.695, y_kartu + h_kartu - 0.062, status["status_keseluruhan"],
+                0.695, y_kartu + h_kartu - 0.062,
+                _status_tampilan(status["status_keseluruhan"]),
                 fontsize=18, fontweight="bold",
                 color=tema.warna_status(status["status_keseluruhan"], mode="light"), va="top",
             )

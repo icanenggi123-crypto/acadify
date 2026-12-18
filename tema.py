@@ -29,6 +29,7 @@ AKSEN = ("#2F5FE3", "#3B82F6")             # tombol utama / link / aktif
 TOMBOL_SIMPAN = ("#16a34a", "#15803D")     # hijau khusus tombol "Simpan Data"
 TOMBOL_SIMPAN_HOVER = ("#15803d", "#166534")
 TOMBOL_HAPUS_HOVER = ("#FDE2E2", "#451A1A")
+TOMBOL_HAPUS_TEKS = ("#DC4B4B", "#DC2626")
 TOMBOL_BAHAYA_HOVER = ("#B91C1C", "#991B1B")
 TOMBOL_RESET = ("#B45309", "#D97706")
 TOMBOL_RESET_HOVER = ("#92400E", "#B45309")
@@ -39,7 +40,7 @@ TAB_NETRAL_HOVER = ("#475569", "#475569")
 # --- Status Aman / Waspada / Bahaya ---
 STATUS_AMAN = ("#2E9E5B", "#16A34A")
 STATUS_WASPADA = ("#B45309", "#F59E0B")
-STATUS_BAHAYA = ("#DC4B4B", "#DC2626")
+STATUS_BAHAYA = ("#C96A6A", "#C44F4F")
 
 WARNA_STATUS = {
     "Aman": STATUS_AMAN,
