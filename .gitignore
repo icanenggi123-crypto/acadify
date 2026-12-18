@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+build/
+dist/
+dist-update/
+
+credentials.json
+token.json
+database.json
+data_malacsi.json
+
+*.py[cod]
