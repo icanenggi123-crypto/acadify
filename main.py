@@ -2332,13 +2332,25 @@ class AplikasiMalacsi(ctk.CTk):
             potongan_baris.append(sisa_baris[:jumlah_baris_lanjutan])
             sisa_baris = sisa_baris[jumlah_baris_lanjutan:]
 
+        MARGIN_X, CONTENT_W = 0.05, 0.90
+        COL_WIDTHS = (0.12, 0.56, 0.14, 0.18)
+        lebar_kolom = tuple(CONTENT_W * lebar for lebar in COL_WIDTHS)
+        x_kolom = []
+        x_berikutnya = MARGIN_X
+        for lebar in lebar_kolom:
+            x_kolom.append(x_berikutnya)
+            x_berikutnya += lebar
+        posisi_teks_kolom = tuple(
+            x_kolom[index] + (0.012 if index == 1 else lebar / 2)
+            for index, lebar in enumerate(lebar_kolom)
+        )
+        perataan_kolom = ("center", "left", "center", "center")
+
         def tambah_tabel(ax, baris, posisi_atas, tinggi_baris, tinggi_header, ukuran_font):
-            x_kiri, lebar_tabel = 0.05, 0.90
-            batas_kolom = (0, 0.12, 0.68, 0.82, 1)
             bawah_header = posisi_atas - tinggi_header
             ax.add_patch(
                 Rectangle(
-                    (x_kiri, bawah_header), lebar_tabel, tinggi_header,
+                    (MARGIN_X, bawah_header), CONTENT_W, tinggi_header,
                     transform=ax.transAxes,
                     facecolor=warna_navy,
                     edgecolor=warna_navy,
@@ -2346,33 +2358,26 @@ class AplikasiMalacsi(ctk.CTk):
                 )
             )
             for index, label in enumerate(("SEM", "MATA KULIAH", "SKS", "NILAI")):
-                kiri = x_kiri + lebar_tabel * batas_kolom[index]
-                kanan = x_kiri + lebar_tabel * batas_kolom[index + 1]
-                rata = "left" if index == 1 else "center"
-                x_teks = kiri + 0.012 if index == 1 else (kiri + kanan) / 2
                 ax.text(
-                    x_teks, bawah_header + tinggi_header / 2, label,
+                    posisi_teks_kolom[index],
+                    bawah_header + tinggi_header / 2, label,
                     transform=ax.transAxes, fontsize=ukuran_font,
                     color=warna_header_teks, fontweight="bold",
-                    fontfamily=font_sans, ha=rata, va="center",
+                    fontfamily=font_sans, ha=perataan_kolom[index], va="center",
                 )
 
             for index_baris, baris in enumerate(baris):
                 atas_baris = bawah_header - index_baris * tinggi_baris
                 tengah_baris = atas_baris - tinggi_baris / 2
                 for index_kolom, nilai in enumerate(baris):
-                    kiri = x_kiri + lebar_tabel * batas_kolom[index_kolom]
-                    kanan = x_kiri + lebar_tabel * batas_kolom[index_kolom + 1]
-                    rata = "left" if index_kolom == 1 else "center"
-                    x_teks = kiri + 0.012 if index_kolom == 1 else (kiri + kanan) / 2
                     ax.text(
-                        x_teks, tengah_baris, nilai,
+                        posisi_teks_kolom[index_kolom], tengah_baris, nilai,
                         transform=ax.transAxes, fontsize=ukuran_font,
                         color=warna_teks, fontfamily=font_sans,
-                        ha=rata, va="center",
+                        ha=perataan_kolom[index_kolom], va="center",
                     )
                 ax.plot(
-                    [x_kiri, x_kiri + lebar_tabel],
+                    [MARGIN_X, MARGIN_X + CONTENT_W],
                     [atas_baris - tinggi_baris, atas_baris - tinggi_baris],
                     transform=ax.transAxes, color=warna_garis, linewidth=0.45,
                 )

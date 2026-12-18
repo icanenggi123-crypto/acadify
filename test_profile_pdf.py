@@ -204,6 +204,45 @@ class TestAcademicReportPdf(unittest.TestCase):
                 for index in range(len(posisi_baris) - 1)
             )
         )
+        lebar_kolom = [0.90 * width for width in (0.12, 0.56, 0.14, 0.18)]
+        x_kolom = [0.05]
+        for width in lebar_kolom[:-1]:
+            x_kolom.append(x_kolom[-1] + width)
+        x_teks = [
+            x_kolom[index] + (0.012 if index == 1 else width / 2)
+            for index, width in enumerate(lebar_kolom)
+        ]
+        perataan = ("center", "left", "center", "center")
+        for figure in figures:
+            axes = figure.axes[0]
+            texts = axes.texts
+            row_course = next(
+                text for text in texts
+                if text.get_text().startswith("Mata Kuliah")
+            )
+            row_y = row_course.get_position()[1]
+            row_cells = [
+                text for text in texts
+                if abs(text.get_position()[1] - row_y) < 1e-9
+            ]
+            row_values = (
+                next(text for text in row_cells if text.get_text().startswith("S")),
+                row_course,
+                next(text for text in row_cells if text.get_text() == "3"),
+                next(text for text in row_cells if text.get_text() == "A"),
+            )
+            for index, header_label in enumerate(
+                ("SEM", "MATA KULIAH", "SKS", "NILAI")
+            ):
+                header = next(
+                    text for text in texts if text.get_text() == header_label
+                )
+                self.assertAlmostEqual(header.get_position()[0], x_teks[index])
+                self.assertAlmostEqual(
+                    row_values[index].get_position()[0], x_teks[index]
+                )
+                self.assertEqual(header.get_ha(), perataan[index])
+                self.assertEqual(row_values[index].get_ha(), perataan[index])
 
 
 if __name__ == "__main__":
