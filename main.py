@@ -139,10 +139,6 @@ def resource_path(relative_path):
     return os.path.join(base_path, relative_path)
 
 
-def _status_tampilan(status):
-    return "Waspada" if status == "Bahaya" else status
-
-
 class ScrollFrameMulus(ctk.CTkScrollableFrame):
     """CTkScrollableFrame dengan buffer scroll mousewheel halus dan dukungan keyboard."""
 
@@ -245,6 +241,8 @@ class AplikasiMalacsi(ctk.CTk):
         self.daftar_checkin = data_db.get("checkin", [])
         self.catatan_teks = data_db.get("catatan", "")
         self.nama_user = data_db.get("nama", "")
+        self.nama_lengkap = data_db.get("nama_lengkap") or self.nama_user
+        self.nim = data_db.get("nim", "")
         self.ipk_tersembunyi = data_db.get("ipk_hidden", True)
         self._target_tersimpan = data_db.get("target_ipk")
         self.is_dirty = False
@@ -1134,36 +1132,71 @@ class AplikasiMalacsi(ctk.CTk):
 
     def dialog_input_nama(self):
         dialog = ctk.CTkToplevel(self)
-        dialog.title("Nama Kamu")
-        self._pusatkan_dialog(dialog, 350, 180)
+        dialog.title("Profil Mahasiswa")
+        self._pusatkan_dialog(dialog, 420, 400)
         dialog.transient(self)
         dialog.grab_set()
         dialog.focus()
 
-        ctk.CTkLabel(dialog, text="Siapa nama kamu?", font=ctk.CTkFont(weight="bold")).pack(pady=(25, 10))
-        entry_nama = ctk.CTkEntry(dialog, width=250)
-        entry_nama.insert(0, getattr(self, "nama_user", "") or "")
+        data_awal = database.load_data()
+        nama_panggilan_awal = getattr(self, "nama_user", None) or data_awal.get("nama", "")
+        nama_lengkap_awal = (
+            getattr(self, "nama_lengkap", None)
+            or data_awal.get("nama_lengkap")
+            or nama_panggilan_awal
+        )
+        nim_awal = getattr(self, "nim", None)
+        if nim_awal is None:
+            nim_awal = data_awal.get("nim", "")
+        nim_awal = str(nim_awal or "")
+
+        ctk.CTkLabel(
+            dialog, text="Lengkapi profil akademik",
+            font=ctk.CTkFont(size=18, weight="bold"),
+        ).pack(pady=(20, 12))
+
+        ctk.CTkLabel(dialog, text="Nama Lengkap").pack(anchor="w", padx=45, pady=(4, 0))
+        entry_nama_lengkap = ctk.CTkEntry(dialog, width=330, placeholder_text="Nama Lengkap")
+        entry_nama_lengkap.insert(0, nama_lengkap_awal or "")
+        entry_nama_lengkap.pack(pady=5)
+        ctk.CTkLabel(dialog, text="Nama Panggilan").pack(anchor="w", padx=45, pady=(4, 0))
+        entry_nama = ctk.CTkEntry(dialog, width=330, placeholder_text="Nama Panggilan")
+        entry_nama.insert(0, nama_panggilan_awal or "")
         entry_nama.pack(pady=5)
-        entry_nama.focus()
+        ctk.CTkLabel(dialog, text="NIM (opsional)").pack(anchor="w", padx=45, pady=(4, 0))
+        entry_nim = ctk.CTkEntry(dialog, width=330, placeholder_text="NIM (opsional)")
+        entry_nim.insert(0, nim_awal or "")
+        entry_nim.pack(pady=5)
+        entry_nama_lengkap.focus()
 
         def simpan_nama(event=None):
-            nama_baru = entry_nama.get().strip()
-            if not nama_baru:
-                messagebox.showwarning("Peringatan", "Nama tidak boleh kosong.", parent=dialog)
+            nama_lengkap_baru = entry_nama_lengkap.get().strip()
+            nama_panggilan_baru = entry_nama.get().strip()
+            nim_baru = entry_nim.get().strip()
+            if not nama_lengkap_baru or not nama_panggilan_baru:
+                messagebox.showwarning(
+                    "Peringatan",
+                    "Nama Lengkap dan Nama Panggilan tidak boleh kosong.",
+                    parent=dialog,
+                )
                 return
-            self.nama_user = nama_baru
+
             data = database.load_data()
-            data["nama"] = nama_baru
+            data["nama_lengkap"] = nama_lengkap_baru
+            data["nama"] = nama_panggilan_baru
+            data["nim"] = nim_baru
             database.save_data(data)
+            self.nama_lengkap = nama_lengkap_baru
+            self.nama_user = nama_panggilan_baru
+            self.nim = nim_baru
             self.perbarui_home()
             dialog.destroy()
 
         dialog.bind("<Return>", simpan_nama)
-        entry_nama.bind("<Return>", simpan_nama)
         ctk.CTkButton(
-            dialog, text="Simpan", command=simpan_nama,
+            dialog, text="Simpan Profil", command=simpan_nama,
             fg_color=tema.TOMBOL_SIMPAN, hover_color=tema.TOMBOL_SIMPAN_HOVER,
-        ).pack(pady=20)
+        ).pack(pady=(18, 20))
 
     def dialog_tambah_ujian(self):
         self._buka_dialog_ujian(ujian_edit=None)
@@ -2205,7 +2238,8 @@ class AplikasiMalacsi(ctk.CTk):
     # =====================================================================
     def ekspor_laporan_pdf(self):
         nama_user = getattr(self, "nama_user", None) or "Mahasiswa"
-        nama_file_aman = "".join(ch if ch.isalnum() else "_" for ch in nama_user)
+        nama_lengkap = getattr(self, "nama_lengkap", None) or nama_user
+        nama_file_aman = "".join(ch if ch.isalnum() else "_" for ch in nama_lengkap)
         tanggal_str = datetime.date.today().strftime("%Y%m%d")
         nama_default = f"Laporan_Akademik_{nama_file_aman}_{tanggal_str}.pdf"
 
@@ -2230,155 +2264,290 @@ class AplikasiMalacsi(ctk.CTk):
             messagebox.showerror("Gagal Mencetak", f"Terjadi kesalahan saat membuat laporan:\n{e}")
 
     def _gaya_tabel(self, tabel):
-        for (baris_i, _), cell in tabel.get_celld().items():
-            cell.set_edgecolor(tema.warna_terang(tema.GRAFIK_GRID))
+        warna_header = tema.warna_terang(tema.SIDEBAR)
+        warna_putih = tema.warna_terang(tema.TEKS_TERANG)
+        warna_latar = tema.warna_terang(tema.KARTU_NETRAL)
+        warna_garis = tema.warna_terang(tema.GRAFIK_GRID)
+        warna_teks = tema.warna_terang(tema.TEKS_UTAMA)
+
+        for (baris_i, kolom_i), cell in tabel.get_celld().items():
             if baris_i == 0:
-                cell.set_facecolor(tema.warna_terang(tema.KARTU_IPK))
-                cell.set_text_props(weight="bold", color=tema.warna_terang(tema.TEKS_UTAMA))
+                cell.set_facecolor(warna_header)
+                cell.set_text_props(weight="bold", color=warna_putih)
+                cell.visible_edges = ""
+                cell.set_linewidth(0)
             else:
-                cell.set_facecolor(tema.warna_terang(tema.KARTU_NETRAL))
-                cell.set_text_props(color=tema.warna_terang(tema.TEKS_UTAMA))
+                cell.set_facecolor(warna_latar)
+                cell.set_text_props(color=warna_teks)
+                cell.visible_edges = "B"
+                cell.set_edgecolor(warna_garis)
+                cell.set_linewidth(0.45)
+            cell.PAD = 0.035
+            if kolom_i in (0, 2, 3):
+                cell._loc = "center"
 
     def _gambar_laporan_satu_halaman(self, path_simpan, nama_user):
         import matplotlib.pyplot as plt
-        from matplotlib.patches import FancyBboxPatch
+        from matplotlib.backends.backend_pdf import PdfPages
+        from matplotlib.patches import Rectangle
 
         ipk, total_sks, ips_per_sem = logic.hitung_ipk_dari_riwayat(self.state_riwayat)
         progres = logic.hitung_progres_sks(self.state_riwayat)
         status = logic.status_sesi_program(self.state_riwayat)
-        angka_sem_aktif = int(self.dropdown_semester.get().split(" ")[1])
-
-        w_teks_utama = tema.warna_terang(tema.TEKS_UTAMA)
-        w_teks_sekunder = tema.warna_terang(tema.TEKS_SEKUNDER)
-
-        fig = plt.figure(figsize=(8.27, 11.69))
-        fig.patch.set_facecolor(tema.warna_terang(tema.GRAFIK_LATAR_FIGUR))
-        ax_induk = fig.add_axes([0, 0, 1, 1])
-        ax_induk.set_xlim(0, 1)
-        ax_induk.set_ylim(0, 1)
-        ax_induk.axis("off")
-
-        ax_induk.text(0.05, 0.965, "Laporan Progres Akademik", fontsize=22, fontweight="bold", color=w_teks_utama, va="top")
-        ax_induk.text(
-            0.05, 0.94,
-            f"{nama_user} \u00b7 dicetak {datetime.date.today().strftime('%d-%m-%Y')}",
-            fontsize=11, color=w_teks_sekunder, va="top",
+        dropdown_semester = getattr(self, "dropdown_semester", None)
+        semester_aktif = dropdown_semester.get() if dropdown_semester else "Semester 1"
+        angka_sem_aktif = int(semester_aktif.rsplit(" ", 1)[1])
+        nama_lengkap = (
+            getattr(self, "nama_lengkap", None)
+            or nama_user
+            or getattr(self, "nama_user", None)
+            or "Mahasiswa"
         )
-
-        def gambar_kartu(x, y, w, h, warna):
-            kotak = FancyBboxPatch(
-                (x, y), w, h, boxstyle="round,pad=0,rounding_size=0.015",
-                linewidth=0, facecolor=tema.warna_terang(warna),
-                transform=ax_induk.transAxes, zorder=1,
-            )
-            ax_induk.add_patch(kotak)
-
-        y_kartu, h_kartu = 0.78, 0.13
-        gambar_kartu(0.05, y_kartu, 0.275, h_kartu, tema.KARTU_IPK)
-        gambar_kartu(0.3625, y_kartu, 0.275, h_kartu, tema.KARTU_SESI)
-        gambar_kartu(0.675, y_kartu, 0.275, h_kartu, tema.KARTU_NETRAL)
-
-        ax_induk.text(0.07, y_kartu + h_kartu - 0.025, "IPK", fontsize=11, color=w_teks_sekunder, va="top")
-        ax_induk.text(0.07, y_kartu + h_kartu - 0.06, f"{ipk:.2f}".replace(".", ","), fontsize=26, fontweight="bold", color=w_teks_utama, va="top")
-        ax_induk.text(0.07, y_kartu + 0.02, f"Total {total_sks} SKS", fontsize=9.5, color=w_teks_sekunder, va="bottom")
-
-        ax_induk.text(0.3825, y_kartu + h_kartu - 0.025, "Kelulusan", fontsize=11, color=w_teks_sekunder, va="top")
-        ax_induk.text(0.3825, y_kartu + h_kartu - 0.06, f"{progres['sks_lulus']} / {progres['target']}", fontsize=22, fontweight="bold", color=w_teks_utama, va="top")
-        ax_induk.text(0.3825, y_kartu + 0.02, f"{progres['persen']:.0f}% tercapai", fontsize=9.5, color=w_teks_sekunder, va="bottom")
-
-        ax_induk.text(0.695, y_kartu + h_kartu - 0.025, "Sesi Program", fontsize=11, color=w_teks_sekunder, va="top")
-        if status["ada_data"]:
-            ax_induk.text(
-                0.695, y_kartu + h_kartu - 0.062,
-                _status_tampilan(status["status_keseluruhan"]),
-                fontsize=18, fontweight="bold",
-                color=tema.warna_status(status["status_keseluruhan"], mode="light"), va="top",
-            )
-            ipk_str = f"{status['ipk']:.2f}".replace(".", ",")
-            ax_induk.text(
-                0.695, y_kartu + 0.02,
-                f"IPK {ipk_str} \u00b7 SKS {status['sks_lulus']}/{logic.SP_SKS_MIN} \u00b7 "
-                f"D {status['sks_d']}/{logic.SP_D_MAKS_SKS}",
-                fontsize=8, color=w_teks_sekunder, va="bottom",
-            )
-        else:
-            ax_induk.text(0.695, y_kartu + h_kartu - 0.062, "Belum ada data", fontsize=14, color=w_teks_sekunder, va="top")
-
-        ax_induk.text(
-            0.05, 0.755,
-            "Keterangan: Sesi Program adalah seleksi di Semester 4 dengan syarat IPK \u2265 2,00, "
-            "SKS lulus \u2265 60, dan maksimal 9 SKS bernilai D dari 60 SKS tersebut.",
-            fontsize=7.5, color=w_teks_sekunder, style="italic", va="top",
-        )
-
-        ax_grafik = fig.add_axes([0.08, 0.44, 0.84, 0.24])
-        ax_grafik.set_facecolor(tema.warna_terang(tema.GRAFIK_LATAR_PLOT))
-
-        semesters = [f"Semester {i}" for i in range(1, angka_sem_aktif + 1)]
-        nilai_ips = [ips_per_sem.get(s, 0.0) for s in semesters]
-        x_labels = [s.replace("Semester ", "Sem ") for s in semesters]
-        x_pos = list(range(len(x_labels)))
-
-        w_garis = tema.warna_terang(tema.GRAFIK_GARIS)
-        w_area = tema.warna_terang(tema.GRAFIK_AREA)
-        w_label = tema.warna_terang(tema.GRAFIK_LABEL)
-        w_grid = tema.warna_terang(tema.GRAFIK_GRID)
-
-        ax_grafik.plot(x_pos, nilai_ips, marker="o", color=w_garis, linewidth=2.2, markersize=6, zorder=3)
-        ax_grafik.fill_between(x_pos, nilai_ips, 0, color=w_area, alpha=0.6, zorder=1)
-        for x, y in zip(x_pos, nilai_ips):
-            ax_grafik.annotate(
-                f"{y:.2f}".replace(".", ","), (x, y),
-                textcoords="offset points", xytext=(0, 8),
-                ha="center", fontsize=8, fontweight="bold", color=w_label,
-            )
-        ax_grafik.set_xticks(x_pos)
-        ax_grafik.set_xticklabels(x_labels, color=w_label, fontsize=9)
-        ax_grafik.set_ylim(0, 4.4)
-        ax_grafik.set_title("IPS per Semester", color=w_teks_utama, fontsize=12, fontweight="bold", loc="left")
-        ax_grafik.grid(True, axis="y", linestyle="--", alpha=0.4, color=w_grid)
-        ax_grafik.tick_params(colors=w_label, length=0, labelsize=8)
-        for spine in ax_grafik.spines.values():
-            spine.set_visible(False)
+        nim = str(getattr(self, "nim", None) or "").strip() or "-"
+        tanggal_cetak = datetime.date.today().strftime("%d %b %Y").upper()
+        warna_putih = tema.warna_terang(tema.KARTU_NETRAL)
+        warna_navy = tema.warna_terang(tema.SIDEBAR)
+        warna_header_teks = tema.warna_terang(tema.TEKS_TERANG)
+        warna_teks = tema.warna_terang(tema.TEKS_UTAMA)
+        warna_sekunder = tema.warna_terang(tema.TEKS_SEKUNDER)
+        warna_garis = tema.warna_terang(tema.GRAFIK_GRID)
+        warna_aksen = tema.warna_terang(tema.GRAFIK_GARIS)
+        warna_grafik_label = tema.warna_terang(tema.GRAFIK_LABEL)
+        warna_status = {
+            "Aman": tema.warna_terang(tema.STATUS_AMAN),
+            "Waspada": tema.warna_terang(tema.STATUS_BAHAYA),
+        }
 
         semua_baris = [
-            [f"Sem {i}", m["nama"], str(m["sks"]), m.get("nilai", "-")]
+            [f"S{i}", matkul["nama"], str(matkul["sks"]), matkul.get("nilai", "-")]
             for i in range(1, angka_sem_aktif + 1)
-            for m in self.state_riwayat.get(f"Semester {i}", [])
+            for matkul in self.state_riwayat.get(f"Semester {i}", [])
         ]
+        jumlah_baris_hal_pertama = 10
+        jumlah_baris_lanjutan = 36
+        potongan_baris = [semua_baris[:jumlah_baris_hal_pertama]]
+        sisa_baris = semua_baris[jumlah_baris_hal_pertama:]
+        while sisa_baris:
+            potongan_baris.append(sisa_baris[:jumlah_baris_lanjutan])
+            sisa_baris = sisa_baris[jumlah_baris_lanjutan:]
+        kolom = ["SEM", "MATA KULIAH", "SKS", "NILAI"]
 
-        ax_induk.text(0.05, 0.41, "Rincian Mata Kuliah", fontsize=13, fontweight="bold", color=w_teks_utama, va="top")
+        def tambah_tabel(ax_tabel, baris, ukuran_font):
+            ax_tabel.axis("off")
+            tabel = ax_tabel.table(
+                cellText=baris,
+                colLabels=kolom,
+                cellLoc="left",
+                colLoc="left",
+                colWidths=[0.12, 0.56, 0.14, 0.18],
+                bbox=[0, 0, 1, 1],
+            )
+            tabel.auto_set_font_size(False)
+            tabel.set_fontsize(ukuran_font)
+            self._gaya_tabel(tabel)
 
-        if not semua_baris:
-            ax_induk.text(0.05, 0.37, "Belum ada data nilai.", fontsize=10, color=w_teks_sekunder, va="top")
-        else:
-            kolom = ["Sem", "Mata Kuliah", "SKS", "Nilai"]
-            tinggi_area = 0.36
-            if len(semua_baris) <= 16:
-                ax_tabel = fig.add_axes([0.05, 0.02, 0.9, tinggi_area])
-                ax_tabel.axis("off")
-                tabel = ax_tabel.table(
-                    cellText=semua_baris, colLabels=kolom, cellLoc="left", colLoc="left",
-                    colWidths=[0.14, 0.52, 0.12, 0.22], bbox=[0, 0, 1, 1],
-                )
-                tabel.auto_set_font_size(False)
-                tabel.set_fontsize(8)
-                self._gaya_tabel(tabel)
-            else:
-                tengah = (len(semua_baris) + 1) // 2
-                for bbox_x, potongan in ((0.05, semua_baris[:tengah]), (0.51, semua_baris[tengah:])):
-                    ax_t = fig.add_axes([bbox_x, 0.02, 0.44, tinggi_area])
-                    ax_t.axis("off")
-                    t = ax_t.table(
-                        cellText=potongan, colLabels=kolom, cellLoc="left", colLoc="left",
-                        colWidths=[0.14, 0.52, 0.12, 0.22], bbox=[0, 0, 1, 1],
+        with PdfPages(path_simpan) as pdf:
+            for nomor_halaman, baris_halaman in enumerate(potongan_baris, start=1):
+                fig = plt.figure(figsize=(8.27, 11.69), facecolor=warna_putih)
+                try:
+                    ax_induk = fig.add_axes([0, 0, 1, 1])
+                    ax_induk.set_xlim(0, 1)
+                    ax_induk.set_ylim(0, 1)
+                    ax_induk.set_facecolor(warna_putih)
+                    ax_induk.axis("off")
+
+                    ax_induk.add_patch(
+                        Rectangle(
+                            (0, 0.855), 1, 0.145,
+                            transform=ax_induk.transAxes,
+                            facecolor=warna_navy,
+                            edgecolor=warna_navy,
+                            linewidth=0,
+                        )
                     )
-                    t.auto_set_font_size(False)
-                    t.set_fontsize(7)
-                    self._gaya_tabel(t)
+                    ax_induk.text(
+                        0.07, 0.967, "A C A D I F Y",
+                        fontsize=9, color=warna_header_teks,
+                        fontweight="bold", va="top",
+                    )
+                    ax_induk.text(
+                        0.07, 0.932, "Laporan Progres Akademik",
+                        fontsize=21, color=warna_header_teks,
+                        fontweight="bold", va="top",
+                    )
+                    ax_induk.plot(
+                        [0.77, 0.93], [0.958, 0.958],
+                        color=warna_header_teks, linewidth=0.8,
+                    )
+                    ax_induk.text(
+                        0.77, 0.934, "ACADEMIC REPORT",
+                        fontsize=8, color=warna_header_teks,
+                        fontweight="bold", va="top",
+                    )
 
-        fig.savefig(path_simpan, format="pdf")
-        plt.close(fig)
+                    if nomor_halaman == 1:
+                        ax_induk.add_patch(
+                            Rectangle(
+                                (0.06, 0.69), 0.88, 0.145,
+                                facecolor=warna_putih,
+                                edgecolor=warna_garis,
+                                linewidth=0.75,
+                            )
+                        )
+                        ax_induk.text(
+                            0.075, 0.817, "STUDENT INFORMATION",
+                            fontsize=8, color=warna_aksen,
+                            fontweight="bold", va="top",
+                        )
+                        informasi = (
+                            (0.075, 0.781, "NAMA MAHASISWA", nama_lengkap, 0.075, 0.754),
+                            (0.545, 0.781, "NIM", nim, 0.545, 0.754),
+                            (0.075, 0.735, "PROGRAM STUDI", "Matematika", 0.075, 0.710),
+                            (0.545, 0.735, "SEMESTER AKTIF", semester_aktif, 0.545, 0.710),
+                        )
+                        for label_x, label_y, label, nilai, nilai_x, nilai_y in informasi:
+                            ax_induk.text(
+                                label_x, label_y, label,
+                                fontsize=6.5, color=warna_sekunder,
+                                fontweight="bold", va="top",
+                            )
+                            ax_induk.text(
+                                nilai_x, nilai_y, nilai,
+                                fontsize=9, color=warna_teks,
+                                fontweight="bold", va="top",
+                            )
+
+                        ax_induk.text(
+                            0.06, 0.661, "ACADEMIC SUMMARY",
+                            fontsize=9, color=warna_teks,
+                            fontweight="bold", va="top",
+                        )
+                        ax_induk.plot(
+                            [0.06, 0.94], [0.645, 0.645],
+                            color=warna_aksen, linewidth=0.8,
+                        )
+                        metrik = (
+                            (0.07, "IPK", f"{ipk:.2f}".replace(".", ",")),
+                            (0.29, "TOTAL SKS", str(total_sks)),
+                            (0.52, "SKS LULUS", str(progres["sks_lulus"])),
+                            (0.75, "PROGRES", f"{progres['persen']:.0f}%"),
+                        )
+                        for x, label, nilai in metrik:
+                            ax_induk.text(
+                                x, 0.621, label,
+                                fontsize=6.5, color=warna_sekunder,
+                                fontweight="bold", va="top",
+                            )
+                            ax_induk.text(
+                                x, 0.594, nilai,
+                                fontsize=15, color=warna_teks,
+                                fontweight="bold", va="top",
+                            )
+
+                        status_teks = (
+                            status["status_keseluruhan"]
+                            if status["status_keseluruhan"] in warna_status
+                            else "Belum ada data"
+                        )
+                        warna_teks_status = warna_status.get(status_teks, warna_sekunder)
+                        ringkasan_sesi = (
+                            f"IPK {status['ipk']:.2f}".replace(".", ",")
+                            + f"  ·  SKS lulus {status['sks_lulus']}/{logic.SP_SKS_MIN}"
+                            + f"  ·  Nilai D {status['sks_d']}/{logic.SP_D_MAKS_SKS} SKS"
+                        )
+                        ax_induk.text(
+                            0.07, 0.548, "SESI PROGRAM",
+                            fontsize=7, color=warna_sekunder,
+                            fontweight="bold", va="center",
+                        )
+                        ax_induk.text(
+                            0.20, 0.548, status_teks,
+                            fontsize=8.5, color=warna_teks_status,
+                            fontweight="bold", va="center",
+                        )
+                        ax_induk.text(
+                            0.38, 0.548, ringkasan_sesi,
+                            fontsize=7, color=warna_teks,
+                            va="center",
+                        )
+
+                        ax_induk.text(
+                            0.06, 0.508, "ACADEMIC PERFORMANCE",
+                            fontsize=9, color=warna_teks,
+                            fontweight="bold", va="top",
+                        )
+                        ax_grafik = fig.add_axes([0.09, 0.318, 0.82, 0.17])
+                        ax_grafik.set_facecolor(warna_putih)
+                        semester = [f"Semester {i}" for i in range(1, angka_sem_aktif + 1)]
+                        nilai_ips = [ips_per_sem.get(item, 0.0) for item in semester]
+                        x_pos = list(range(1, angka_sem_aktif + 1))
+                        x_labels = [f"S{i}" for i in x_pos]
+                        ax_grafik.plot(
+                            x_pos, nilai_ips, marker="o", color=warna_aksen,
+                            linewidth=1.8, markersize=4.5,
+                        )
+                        ax_grafik.set_xticks(x_pos)
+                        ax_grafik.set_xticklabels(
+                            x_labels, color=warna_grafik_label, fontsize=7,
+                        )
+                        ax_grafik.set_xlim(0.7, max(1.3, angka_sem_aktif + 0.3))
+                        ax_grafik.set_ylim(0, 4.2)
+                        ax_grafik.set_yticks((0, 1, 2, 3, 4))
+                        ax_grafik.grid(
+                            True, axis="y", linestyle="--",
+                            linewidth=0.5, color=warna_garis,
+                        )
+                        ax_grafik.tick_params(
+                            axis="y", colors=warna_grafik_label,
+                            labelsize=6, length=0,
+                        )
+                        ax_grafik.tick_params(axis="x", length=0, pad=4)
+                        for spine in ax_grafik.spines.values():
+                            spine.set_visible(False)
+
+                        ax_induk.text(
+                            0.06, 0.292, "ACADEMIC COURSE RECORD",
+                            fontsize=9, color=warna_teks,
+                            fontweight="bold", va="top",
+                        )
+                        if baris_halaman:
+                            ax_tabel = fig.add_axes([0.06, 0.075, 0.88, 0.19])
+                            tambah_tabel(ax_tabel, baris_halaman, 7.5)
+                        else:
+                            ax_induk.text(
+                                0.07, 0.235, "Belum ada data nilai.",
+                                fontsize=8, color=warna_sekunder, va="top",
+                            )
+                    else:
+                        ax_induk.text(
+                            0.06, 0.817, "ACADEMIC COURSE RECORD · CONTINUED",
+                            fontsize=11, color=warna_teks,
+                            fontweight="bold", va="top",
+                        )
+                        ax_induk.plot(
+                            [0.06, 0.94], [0.795, 0.795],
+                            color=warna_aksen, linewidth=0.8,
+                        )
+                        ax_tabel = fig.add_axes([0.06, 0.085, 0.88, 0.69])
+                        tambah_tabel(ax_tabel, baris_halaman, 8)
+
+                    ax_induk.plot(
+                        [0.06, 0.94], [0.055, 0.055],
+                        color=warna_garis, linewidth=0.65,
+                    )
+                    ax_induk.text(
+                        0.06, 0.034, "ACADIFY \u00b7 ACADEMIC MANAGEMENT",
+                        fontsize=6.5, color=warna_sekunder, va="center",
+                    )
+                    ax_induk.text(
+                        0.94, 0.034,
+                        f"{tanggal_cetak}  \u00b7  PAGE {nomor_halaman:02d}",
+                        fontsize=6.5, color=warna_sekunder,
+                        ha="right", va="center",
+                    )
+                    pdf.savefig(fig, facecolor=warna_putih)
+                finally:
+                    plt.close(fig)
 
     def on_closing(self):
         if getattr(self, "_catatan_job", None):

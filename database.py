@@ -37,10 +37,11 @@ def _migrasikan_data_lama():
 _migrasikan_data_lama()
 
 # Struktur data: setiap key top-level mewakili satu bagian data aplikasi.
-# "nama" disimpan flat (bukan nested di "profil") karena itulah yang benar-benar
-# dipakai main.py (dialog_input_nama menulis/membaca data["nama"] langsung).
+# "nama" tetap menjadi nama panggilan untuk kompatibilitas dengan data lama.
 DATA_AWAL = {
     "nama": "",
+    "nama_lengkap": "",
+    "nim": "",
     "riwayat": {
         # Format: "Semester 1": [{"nama": "...", "sks": 3, "nilai": "A"}]
     },
@@ -74,6 +75,8 @@ def load_data():
     # Pastikan semua key wajib ada, supaya file data lama (sebelum fitur baru
     # ditambahkan) tetap kompatibel tanpa perlu migrasi manual.
     data.setdefault("nama", "")
+    data.setdefault("nama_lengkap", data.get("nama", ""))
+    data.setdefault("nim", "")
     data.setdefault("riwayat", {})
     data.setdefault("tugas", [])
     data.setdefault("ujian", [])
