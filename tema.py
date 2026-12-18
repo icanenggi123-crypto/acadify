@@ -44,7 +44,7 @@ STATUS_BAHAYA = ("#C96A6A", "#C44F4F")
 
 WARNA_STATUS = {
     "Aman": STATUS_AMAN,
-    "Waspada": STATUS_WASPADA,
+    "Waspada": STATUS_BAHAYA,
     "Bahaya": STATUS_BAHAYA,
     "Berjalan": AKSEN,
     "Belum ada data": TEKS_SEKUNDER,

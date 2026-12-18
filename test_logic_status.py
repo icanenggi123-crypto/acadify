@@ -2,6 +2,7 @@ import unittest
 
 import logic
 import main
+import tema
 
 
 def _riwayat(nilai, jumlah):
@@ -64,16 +65,31 @@ class TestStatusSesiProgram(unittest.TestCase):
         self.assertEqual(ipk_only["status_keseluruhan"], "Aman")
         self.assertEqual(sks_only["status_keseluruhan"], "Aman")
 
-    def test_low_ipk_remains_danger_and_d_grade_warning_does_not_trigger_waspada(self):
+    def test_non_aman_components_use_waspada_without_affecting_overall_status(self):
         ipk_danger = logic.status_sesi_program(
             _riwayat_daftar(["C"] * 19 + ["D"])
         )
-        d_warning_only = logic.status_sesi_program(_riwayat_campuran(17, 3))
+        d_warning_only = logic.status_sesi_program(_riwayat_campuran(16, 4))
 
         self.assertEqual(ipk_danger["ipk"], 1.95)
-        self.assertEqual(ipk_danger["status_keseluruhan"], "Bahaya")
+        self.assertEqual(ipk_danger["status_ipk"], "Waspada")
+        self.assertEqual(ipk_danger["status_keseluruhan"], "Aman")
         self.assertEqual(d_warning_only["status_d"], "Waspada")
         self.assertEqual(d_warning_only["status_keseluruhan"], "Aman")
+        for result in (ipk_danger, d_warning_only):
+            for key in ("status_ipk", "status_sks", "status_d", "status_keseluruhan"):
+                self.assertNotIn(result[key], ("Bahaya", "Berjalan"))
+
+    def test_theme_maps_overall_waspada_to_red_and_aman_to_green(self):
+        for mode in ("light", "dark"):
+            self.assertEqual(
+                tema.warna_status("Waspada", mode),
+                tema.warna_aktif(tema.STATUS_BAHAYA, mode),
+            )
+            self.assertEqual(
+                tema.warna_status("Aman", mode),
+                tema.warna_aktif(tema.STATUS_AMAN, mode),
+            )
 
     def test_home_ipk_and_sks_rows_show_values_without_status_labels(self):
         app = type("FakeApp", (), {})()

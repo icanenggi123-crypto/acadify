@@ -140,35 +140,20 @@ def KB(bobot_target):
 
 
 # =====================================================================
-# STATUS SESI PROGRAM (Aman / Waspada / Bahaya) -- untuk badge di Home
+# STATUS SESI PROGRAM -- untuk badge di Home
 # =====================================================================
-# Ambang batas disepakati:
-#   IPK        : >=2.25 Aman | 2.00-2.24 Waspada | <2.00 Bahaya
-#   SKS lulus  : >=50 Aman   | <50 "Berjalan" (netral, bukan bahaya)
-#   SKS nilai D: <=6 Aman    | 7-10 Waspada       | >10 Bahaya
-# Status keseluruhan: Bahaya untuk IPK <2.00 atau SKS D >9; Waspada hanya
-# jika IPK <2.25 dan SKS lulus <60, selain itu Aman.
+# Status keseluruhan Waspada hanya jika IPK <2.25 dan SKS lulus <60.
 
 def _status_ipk(ipk):
-    if ipk >= 2.25:
-        return "Aman"
-    elif ipk >= 2.00:
-        return "Waspada"
-    else:
-        return "Bahaya"
+    return "Aman" if ipk >= 2.25 else "Waspada"
 
 
 def _status_sks_lulus(sks_lulus):
-    return "Aman" if sks_lulus >= SP_SKS_MIN else "Berjalan"
+    return "Aman" if sks_lulus >= SP_SKS_MIN else "Waspada"
 
 
 def _status_sks_d(sks_d):
-    if sks_d <= 6:
-        return "Aman"
-    elif sks_d <= SP_D_MAKS_SKS:
-        return "Waspada"
-    else:
-        return "Bahaya"
+    return "Aman" if sks_d <= 6 else "Waspada"
 
 
 def status_sesi_program(riwayat):
@@ -191,12 +176,11 @@ def status_sesi_program(riwayat):
     status_sks = _status_sks_lulus(sks_lulus)
     status_d = _status_sks_d(sks_d)
 
-    if status_ipk == "Bahaya" or status_d == "Bahaya":
-        status_keseluruhan = "Bahaya"
-    elif ipk < 2.25 and sks_lulus < SP_SKS_MIN:
-        status_keseluruhan = "Waspada"
-    else:
-        status_keseluruhan = "Aman"
+    status_keseluruhan = (
+        "Waspada"
+        if ipk < 2.25 and sks_lulus < SP_SKS_MIN
+        else "Aman"
+    )
 
     return {
         "ada_data": True,
