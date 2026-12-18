@@ -2292,6 +2292,7 @@ class AplikasiMalacsi(ctk.CTk):
         import matplotlib.pyplot as plt
         from matplotlib import font_manager
         from matplotlib.backends.backend_pdf import PdfPages
+        from matplotlib.offsetbox import AnnotationBbox, OffsetImage
         from matplotlib.patches import FancyBboxPatch, Rectangle
 
         def pilih_font(prioritas):
@@ -2371,6 +2372,20 @@ class AplikasiMalacsi(ctk.CTk):
             tabel.set_fontsize(ukuran_font)
             self._gaya_tabel(tabel, font_sans)
 
+        with Image.open(resource_path("acadify.ico")) as berkas_logo:
+            gambar_logo = berkas_logo.convert("RGBA")
+        # Crop the checkerboard baked around the central mark in this icon asset.
+        margin_x = round(gambar_logo.width * 0.15625)
+        margin_y = round(gambar_logo.height * 0.15625)
+        gambar_logo = gambar_logo.crop(
+            (
+                margin_x,
+                margin_y,
+                gambar_logo.width - margin_x,
+                gambar_logo.height - margin_y,
+            )
+        )
+
         with PdfPages(path_simpan) as pdf:
             for nomor_halaman, baris_halaman in enumerate(potongan_baris, start=1):
                 fig = plt.figure(figsize=(8.27, 11.69), facecolor=warna_putih)
@@ -2390,13 +2405,32 @@ class AplikasiMalacsi(ctk.CTk):
                             linewidth=0,
                         )
                     )
+                    ax_induk.add_patch(
+                        FancyBboxPatch(
+                            (0.05, 0.919), 0.05, 0.036,
+                            boxstyle="round,pad=0,rounding_size=0.006",
+                            transform=ax_induk.transAxes,
+                            facecolor=warna_putih,
+                            edgecolor=warna_putih,
+                            linewidth=0,
+                        )
+                    )
+                    ax_induk.add_artist(
+                        AnnotationBbox(
+                            OffsetImage(gambar_logo, zoom=0.14),
+                            (0.075, 0.937),
+                            xycoords="axes fraction",
+                            frameon=False,
+                            pad=0,
+                        )
+                    )
                     ax_induk.text(
-                        0.07, 0.973, "A C A D I F Y",
+                        0.115, 0.973, "A C A D I F Y",
                         fontsize=8.5, color=warna_header_teks,
                         fontweight="bold", fontfamily=font_serif, va="top",
                     )
                     ax_induk.text(
-                        0.07, 0.936, "Laporan Progres Akademik",
+                        0.115, 0.936, "Laporan Progres Akademik",
                         fontsize=20, color=warna_header_teks,
                         fontweight="bold", fontfamily=font_serif, va="center",
                     )

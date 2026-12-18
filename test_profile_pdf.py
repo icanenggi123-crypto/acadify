@@ -138,6 +138,10 @@ class TestAcademicReportPdf(unittest.TestCase):
         graph_axis = figures[0].axes[1]
         self.assertEqual(graph_axis.get_xlim(), (0.5, 1.5))
         self.assertEqual([text.get_text() for text in graph_axis.texts], ["4,00"])
+        self.assertTrue(
+            any(artist.__class__.__name__ == "AnnotationBbox"
+                for artist in figures[0].axes[0].artists)
+        )
 
     def test_course_records_continue_on_additional_a4_pages(self):
         class Dropdown:
