@@ -146,11 +146,8 @@ def KB(bobot_target):
 #   IPK        : >=2.25 Aman | 2.00-2.24 Waspada | <2.00 Bahaya
 #   SKS lulus  : >=50 Aman   | <50 "Berjalan" (netral, bukan bahaya)
 #   SKS nilai D: <=6 Aman    | 7-10 Waspada       | >10 Bahaya
-# Status keseluruhan = status TERBURUK antara IPK dan D (SKS lulus tidak
-# ikut menentukan keseluruhan karena statusnya netral/"Berjalan").
-
-_URUTAN_KEPARAHAN = {"Aman": 0, "Berjalan": 0, "Waspada": 1, "Bahaya": 2}
-
+# Status keseluruhan: Bahaya untuk IPK <2.00 atau SKS D >9; Waspada hanya
+# jika IPK <2.25 dan SKS lulus <60, selain itu Aman.
 
 def _status_ipk(ipk):
     if ipk >= 2.25:
@@ -175,18 +172,18 @@ def _status_sks_d(sks_d):
 
 
 def status_sesi_program(riwayat):
-    """Versi badge Aman/Waspada/Bahaya untuk kartu Sesi Program di Home.
-    Berbeda dari cek_sesi_program() (yang pakai lolos/tidak-lolos boolean,
-    tetap dipertahankan apa adanya untuk dipakai di tempat lain bila perlu).
-    """
+    """Hitung status kartu Sesi Program tanpa mengubah status kelulusan."""
     terbaik = _ambil_nilai_tertinggi(riwayat)
     if not terbaik:
         return {
             "ada_data": False,
+            "ipk": 0.0,
+            "sks_lulus": 0,
+            "sks_d": 0,
             "status_keseluruhan": "Belum ada data",
         }
 
-    ipk, total_sks_lulus_mentah, _ = hitung_ipk_dari_riwayat(riwayat)
+    ipk, _, _ = hitung_ipk_dari_riwayat(riwayat)
     sks_lulus = sum(m["sks"] for m in terbaik.values() if m["nilai"] in NILAI_LULUS)
     sks_d = sum(m["sks"] for m in terbaik.values() if m["nilai"] == "D")
 
@@ -194,7 +191,12 @@ def status_sesi_program(riwayat):
     status_sks = _status_sks_lulus(sks_lulus)
     status_d = _status_sks_d(sks_d)
 
-    status_keseluruhan = max([status_ipk, status_d], key=lambda s: _URUTAN_KEPARAHAN[s])
+    if status_ipk == "Bahaya" or status_d == "Bahaya":
+        status_keseluruhan = "Bahaya"
+    elif ipk < 2.25 and sks_lulus < SP_SKS_MIN:
+        status_keseluruhan = "Waspada"
+    else:
+        status_keseluruhan = "Aman"
 
     return {
         "ada_data": True,

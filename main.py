@@ -1505,17 +1505,17 @@ class AplikasiMalacsi(ctk.CTk):
 
         keseluruhan = status["status_keseluruhan"]
         self.lbl_sp_badge.configure(
-            text=f" {_status_tampilan(keseluruhan)} ",
+            text=f" {keseluruhan} ",
             fg_color=tema.warna_status(keseluruhan),
         )
 
         ipk_str = "*,**" if self.ipk_tersembunyi else f"{status['ipk']:.2f}".replace(".", ",")
         self.sp_baris["ipk"].configure(
-            text=f"{ipk_str} · {_status_tampilan(status['status_ipk'])}",
+            text=ipk_str,
             text_color=tema.warna_status(status["status_ipk"]),
         )
         self.sp_baris["sks"].configure(
-            text=f"{status['sks_lulus']}/{logic.SP_SKS_MIN} · {status['status_sks']}",
+            text=f"{status['sks_lulus']}/{logic.SP_SKS_MIN}",
             text_color=tema.warna_status(status["status_sks"]),
         )
         self.sp_baris["d"].configure(
