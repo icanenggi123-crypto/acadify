@@ -27,6 +27,33 @@ class TestProfileCompatibility(unittest.TestCase):
 
 
 class TestAcademicReportPdf(unittest.TestCase):
+    def test_single_semester_report_renders_one_page(self):
+        class Dropdown:
+            def get(self):
+                return "Semester 1"
+
+        class FakeApp:
+            state_riwayat = {
+                "Semester 1": [
+                    {"nama": "Kalkulus", "sks": 3, "nilai": "A"},
+                ]
+            }
+            dropdown_semester = Dropdown()
+            nama_lengkap = "nama mahasiswa"
+            nama_user = "Panggilan"
+            nim = ""
+            _gaya_tabel = main.AplikasiMalacsi._gaya_tabel
+
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "laporan.pdf"
+            main.AplikasiMalacsi._gambar_laporan_satu_halaman(
+                FakeApp(), str(path), "Panggilan"
+            )
+            content = path.read_bytes()
+
+        self.assertTrue(content.startswith(b"%PDF-"))
+        self.assertEqual(len(re.findall(rb"/Type\s*/Page\b", content)), 1)
+
     def test_course_records_continue_on_additional_a4_pages(self):
         class Dropdown:
             def get(self):
