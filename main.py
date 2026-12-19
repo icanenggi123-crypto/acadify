@@ -661,7 +661,7 @@ class AplikasiMalacsi(ctk.CTk):
         self.lbl_predikat_acad = ctk.CTkLabel(
             baris_angka, text=" Belum ada data ",
             fg_color=tema.TEKS_SEKUNDER,
-            text_color=tema.TEKS_TERANG,
+            text_color=tema.TEKS_STATUS_SOLID,
             corner_radius=8,
             font=ctk.CTkFont(size=11, weight="bold"),
         )
@@ -790,6 +790,7 @@ class AplikasiMalacsi(ctk.CTk):
             text="✅ Google Calendar Terhubung" if terhubung else "📅 Hubungkan Google Calendar",
             fg_color=tema.STATUS_AMAN if terhubung else tema.AKSEN,
             hover_color=tema.SIDEBAR_HOVER,
+            text_color=tema.TEKS_STATUS_SOLID,
             command=self.aksi_hubungkan_gcal,
         )
         self.btn_gcal.pack(side="right")
@@ -836,12 +837,18 @@ class AplikasiMalacsi(ctk.CTk):
         if gcal_sync.apakah_terhubung():
             if messagebox.askyesno("Google Calendar", "Akun Google sudah terhubung.\nPutuskan koneksi dari akun ini?"):
                 gcal_sync.putuskan_koneksi()
-                self.btn_gcal.configure(text="📅 Hubungkan Google Calendar", fg_color=tema.AKSEN)
+                self.btn_gcal.configure(
+                    text="📅 Hubungkan Google Calendar", fg_color=tema.AKSEN,
+                    text_color=tema.TEKS_STATUS_SOLID,
+                )
             return
 
         try:
             gcal_sync.ambil_service(interaktif=True)
-            self.btn_gcal.configure(text="✅ Google Calendar Terhubung", fg_color=tema.STATUS_AMAN)
+            self.btn_gcal.configure(
+                text="✅ Google Calendar Terhubung", fg_color=tema.STATUS_AMAN,
+                text_color=tema.TEKS_STATUS_SOLID,
+            )
             gcal_sync.sinkronkan_semua_async(
                 self.state_tugas,
                 self.state_ujian,
@@ -1408,7 +1415,9 @@ class AplikasiMalacsi(ctk.CTk):
         self.lbl_rekor.pack(anchor="w", padx=16)
         self.btn_checkin = ctk.CTkButton(
             kartu_streak, text="Check-in hari ini", height=30,
-            fg_color=tema.AKSEN, text_color_disabled=tema.TEKS_TERANG,
+            fg_color=tema.AKSEN,
+            text_color=tema.TEKS_STATUS_SOLID,
+            text_color_disabled=tema.TEKS_STATUS_SOLID,
             command=self.aksi_checkin,
         )
         self.btn_checkin.pack(fill="x", padx=16, pady=(8, 14))
@@ -1448,7 +1457,7 @@ class AplikasiMalacsi(ctk.CTk):
             font=ctk.CTkFont(size=13, weight="bold"),
         ).pack(side="left")
         self.lbl_sp_badge = ctk.CTkLabel(
-            baris_judul, text="-", text_color=tema.TEKS_TERANG,
+            baris_judul, text="-", text_color=tema.TEKS_STATUS_SOLID,
             fg_color=tema.TEKS_SEKUNDER, corner_radius=8,
             font=ctk.CTkFont(size=11, weight="bold"),
         )
@@ -1533,7 +1542,10 @@ class AplikasiMalacsi(ctk.CTk):
         status = logic.status_sesi_program(self.state_riwayat)
 
         if not status["ada_data"]:
-            self.lbl_sp_badge.configure(text=" Kosong ", fg_color=tema.TEKS_SEKUNDER)
+            self.lbl_sp_badge.configure(
+                text=" Kosong ", fg_color=tema.TEKS_SEKUNDER,
+                text_color=tema.TEKS_STATUS_SOLID,
+            )
             for lbl in self.sp_baris.values():
                 lbl.configure(text="-", text_color=tema.TEKS_SEKUNDER)
             return
@@ -1541,21 +1553,22 @@ class AplikasiMalacsi(ctk.CTk):
         keseluruhan = status["status_keseluruhan"]
         self.lbl_sp_badge.configure(
             text=f" {keseluruhan} ",
-            fg_color=tema.warna_status(keseluruhan),
+            fg_color=tema.WARNA_STATUS.get(keseluruhan, tema.TEKS_SEKUNDER),
+            text_color=tema.TEKS_STATUS_SOLID,
         )
 
         ipk_str = "*,**" if self.ipk_tersembunyi else f"{status['ipk']:.2f}".replace(".", ",")
         self.sp_baris["ipk"].configure(
             text=ipk_str,
-            text_color=tema.warna_status(status["status_ipk"]),
+            text_color=tema.WARNA_STATUS.get(status["status_ipk"], tema.TEKS_SEKUNDER),
         )
         self.sp_baris["sks"].configure(
             text=f"{status['sks_lulus']}/{logic.SP_SKS_MIN}",
-            text_color=tema.warna_status(status["status_sks"]),
+            text_color=tema.WARNA_STATUS.get(status["status_sks"], tema.TEKS_SEKUNDER),
         )
         self.sp_baris["d"].configure(
             text=f"{status['sks_d']} / {logic.SP_D_MAKS_SKS} SKS",
-            text_color=tema.warna_status(status["status_d"]),
+            text_color=tema.WARNA_STATUS.get(status["status_d"], tema.TEKS_SEKUNDER),
         )
 
     def _info_level_tiktok(self, n):

@@ -7,6 +7,31 @@ import tema
 
 
 class TestSimulatorTheme(unittest.TestCase):
+    def test_dark_palette_uses_requested_colors_and_preserves_light_colors(self):
+        palette = {
+            "SIDEBAR": ("#1B2A4E", "#0B1220"),
+            "SIDEBAR_AKTIF": ("#2F5FE3", "#2E5FE3"),
+            "LATAR_KONTEN": ("#EEF2FB", "#0F172B"),
+            "KARTU_NETRAL": ("#FFFFFF", "#1E293C"),
+            "KARTU_IPK": ("#E3ECFF", "#1B2A55"),
+            "GRAFIK_GRID": ("#D9E1F2", "#334155"),
+            "AKSEN": ("#2F5FE3", "#3C82F5"),
+            "STATUS_AMAN": ("#2E9E5B", "#4ADE80"),
+            "STATUS_WASPADA": ("#B45309", "#FBBF24"),
+            "STATUS_BAHAYA": ("#C96A6A", "#F87171"),
+            "TEKS_UTAMA": ("#111827", "#F8FAFC"),
+            "TEKS_SEKUNDER": ("#5B6478", "#A3B1C6"),
+            "GRAFIK_LATAR_FIGUR": ("#FFFFFF", "#1E293C"),
+            "GRAFIK_LATAR_PLOT": ("#FFFFFF", "#1E293C"),
+            "BUBBLE_BG": ("#FFFFFF", "#1E293C"),
+            "BUBBLE_BORDER": ("#CBD5E1", "#3C82F5"),
+        }
+
+        for token, expected in palette.items():
+            with self.subTest(token=token):
+                self.assertEqual(getattr(tema, token), expected)
+        self.assertEqual(tema.TEKS_STATUS_SOLID, ("#FFFFFF", "#0F172B"))
+
     def test_entries_use_theme_tuples_for_dark_mode(self):
         with patch("simulator.ctk.CTkEntry") as entry_factory:
             simulator.ControllerSimulator._entry("parent", width=72)

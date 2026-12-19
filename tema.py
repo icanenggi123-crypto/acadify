@@ -5,27 +5,28 @@
 import customtkinter as ctk
 
 # --- Sidebar & Splash ---
-SIDEBAR = ("#1B2A4E", "#0B1120")
-SIDEBAR_AKTIF = ("#2F5FE3", "#2F5FE3")
+SIDEBAR = ("#1B2A4E", "#0B1220")
+SIDEBAR_AKTIF = ("#2F5FE3", "#2E5FE3")
 SIDEBAR_HOVER = ("#243A66", "#1E293B")
 SPLASH_SUBTEKS = ("#CBD5E1", "#CBD5E1")
 
 # --- Latar & kartu ---
-LATAR_KONTEN = ("#EEF2FB", "#0F172A")
-KARTU_NETRAL = ("#FFFFFF", "#1E293B")      # grafik, tugas, ujian, catatan
-KARTU_IPK = ("#E3ECFF", "#172554")         # biru
+LATAR_KONTEN = ("#EEF2FB", "#0F172B")
+KARTU_NETRAL = ("#FFFFFF", "#1E293C")      # grafik, tugas, ujian, catatan
+KARTU_IPK = ("#E3ECFF", "#1B2A55")         # biru
 KARTU_SESI = ("#E0F5EA", "#142921")        # hijau
 KARTU_STREAK = ("#FDEBD3", "#2F2215")      # oranye
 KARTU_RETAKE = ("#FEF3C7", "#422006")      # kuning lembut matkul mengulang
 
 # --- Teks ---
 TEKS_UTAMA = ("#111827", "#F8FAFC")
-TEKS_SEKUNDER = ("#5B6478", "#94A3B8")
+TEKS_SEKUNDER = ("#5B6478", "#A3B1C6")
 TEKS_RETAKE = ("#92400E", "#FDE68A")
 TEKS_TERANG = ("#FFFFFF", "#FFFFFF")       # teks di atas sidebar, badge, dan tombol aksen
+TEKS_STATUS_SOLID = ("#FFFFFF", "#0F172B")
 
 # --- Aksen & tombol ---
-AKSEN = ("#2F5FE3", "#3B82F6")             # tombol utama / link / aktif
+AKSEN = ("#2F5FE3", "#3C82F5")             # tombol utama / link / aktif
 TOMBOL_SIMPAN = ("#16a34a", "#15803D")     # hijau khusus tombol "Simpan Data"
 TOMBOL_SIMPAN_HOVER = ("#15803d", "#166534")
 TOMBOL_HAPUS_HOVER = ("#FDE2E2", "#451A1A")
@@ -38,9 +39,9 @@ TAB_NETRAL = ("#5B6478", "#334155")
 TAB_NETRAL_HOVER = ("#475569", "#475569")
 
 # --- Status Aman / Waspada / Bahaya ---
-STATUS_AMAN = ("#2E9E5B", "#16A34A")
-STATUS_WASPADA = ("#B45309", "#F59E0B")
-STATUS_BAHAYA = ("#C96A6A", "#C44F4F")
+STATUS_AMAN = ("#2E9E5B", "#4ADE80")
+STATUS_WASPADA = ("#B45309", "#FBBF24")
+STATUS_BAHAYA = ("#C96A6A", "#F87171")
 
 WARNA_STATUS = {
     "Aman": STATUS_AMAN,
@@ -88,13 +89,13 @@ STREAK_TERANCAM = ("#F97316", "#FB923C")
 GRAFIK_GARIS = ("#2F5FE3", "#60A5FA")
 GRAFIK_GRID = ("#D9E1F2", "#334155")
 GRAFIK_AREA = ("#D7E3FB", "#1E3A8A")
-GRAFIK_LATAR_FIGUR = ("#FFFFFF", "#1E293B")
-GRAFIK_LATAR_PLOT = ("#FFFFFF", "#1E293B")
+GRAFIK_LATAR_FIGUR = ("#FFFFFF", "#1E293C")
+GRAFIK_LATAR_PLOT = ("#FFFFFF", "#1E293C")
 GRAFIK_LABEL = ("#111827", "#CBD5E1")
 
 # --- Speech Bubble Maskot ---
-BUBBLE_BG = ("#FFFFFF", "#1E293B")
-BUBBLE_BORDER = ("#CBD5E1", "#3B82F6")
+BUBBLE_BG = ("#FFFFFF", "#1E293C")
+BUBBLE_BORDER = ("#CBD5E1", "#3C82F5")
 BUBBLE_TEKS = ("#0F172A", "#F8FAFC")
 
 
