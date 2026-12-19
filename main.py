@@ -381,8 +381,10 @@ class AplikasiMalacsi(ctk.CTk):
         self._buat_maskot_gambar()
         if self.halaman_aktif == "home":
             self.gambar_grafik_home()
-        elif self.halaman_aktif == "simulasi" and getattr(self, "simulasi_ctrl", None):
-            self.simulasi_ctrl.refresh_tema()
+        simulasi_ctrl = getattr(self, "simulasi_ctrl", None)
+        if simulasi_ctrl:
+            simulasi_ctrl.mode = self.mode_tema
+            simulasi_ctrl.refresh_tema()
 
         data = database.load_data()
         data["appearance_mode"] = self.mode_tema

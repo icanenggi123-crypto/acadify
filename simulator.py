@@ -69,9 +69,6 @@ class ControllerSimulator:
             frame.grid_columnconfigure(column, weight=0, minsize=minsize)
         frame.grid_columnconfigure(4, weight=1)
 
-    def _color(self, color):
-        return tema.warna_aktif(color, self.mode)
-
     @staticmethod
     def _grade_colors(grade):
         if grade.startswith("A"):
@@ -90,10 +87,10 @@ class ControllerSimulator:
     def _panel(self, parent, fg_color=None, padding=16, pady=6):
         panel = ctk.CTkFrame(
             parent,
-            fg_color=self._color(fg_color or tema.KARTU_NETRAL),
+            fg_color=fg_color or tema.KARTU_NETRAL,
             corner_radius=14,
             border_width=1,
-            border_color=self._color(tema.GRAFIK_GRID),
+            border_color=tema.GRAFIK_GRID,
         )
         panel.pack(fill="x", padx=4, pady=pady)
         panel.grid_columnconfigure(0, weight=1)
@@ -102,8 +99,15 @@ class ControllerSimulator:
         return content
 
     def _label(self, parent, text, **kwargs):
-        kwargs.setdefault("text_color", self._color(tema.TEKS_UTAMA))
+        kwargs.setdefault("text_color", tema.TEKS_UTAMA)
         return ctk.CTkLabel(parent, text=text, **kwargs)
+
+    @staticmethod
+    def _entry(parent, **kwargs):
+        kwargs.setdefault("fg_color", tema.LATAR_KONTEN)
+        kwargs.setdefault("text_color", tema.TEKS_UTAMA)
+        kwargs.setdefault("border_color", tema.GRAFIK_GRID)
+        return ctk.CTkEntry(parent, **kwargs)
 
     def _build(self):
         self.root = ctk.CTkFrame(self.parent_frame, fg_color="transparent")
@@ -125,7 +129,7 @@ class ControllerSimulator:
             font=ctk.CTkFont(size=13, weight="bold"),
         ).grid(row=0, column=0, padx=(0, 6), sticky="w")
 
-        self.sks_entry = ctk.CTkEntry(controls, width=64, placeholder_text="SKS")
+        self.sks_entry = self._entry(controls, width=64, placeholder_text="SKS")
         self.sks_entry.grid(row=0, column=1, padx=(0, 14), sticky="w")
         self.sks_entry.bind("<KeyRelease>", self._changed)
 
@@ -140,10 +144,10 @@ class ControllerSimulator:
             values=TARGETS,
             command=self._changed,
             width=120,
-            fg_color=self._color(tema.AKSEN),
-            button_color=self._color(tema.AKSEN),
-            button_hover_color=self._color(tema.SIDEBAR_HOVER),
-            text_color=self._color(tema.TEKS_TERANG),
+            fg_color=tema.AKSEN,
+            button_color=tema.AKSEN,
+            button_hover_color=tema.SIDEBAR_HOVER,
+            text_color=tema.TEKS_TERANG,
         )
         self.target_menu.grid(row=0, column=3, padx=(0, 10), sticky="w")
 
@@ -151,9 +155,9 @@ class ControllerSimulator:
             controls,
             text="+ Tambah Komponen",
             command=self.add_component,
-            fg_color=self._color(tema.AKSEN),
-            hover_color=self._color(tema.SIDEBAR_HOVER),
-            text_color=self._color(tema.TEKS_TERANG),
+            fg_color=tema.AKSEN,
+            hover_color=tema.SIDEBAR_HOVER,
+            text_color=tema.TEKS_TERANG,
             height=30,
         ).grid(row=0, column=4, padx=(0, 8), sticky="w")
 
@@ -161,9 +165,9 @@ class ControllerSimulator:
             controls,
             text="Reset Komponen",
             command=self.reset_components,
-            fg_color=self._color(tema.TOMBOL_RESET),
-            hover_color=self._color(tema.TOMBOL_RESET_HOVER),
-            text_color=self._color(tema.TEKS_TERANG),
+            fg_color=tema.TOMBOL_RESET,
+            hover_color=tema.TOMBOL_RESET_HOVER,
+            text_color=tema.TEKS_TERANG,
             height=30,
         ).grid(row=0, column=5, sticky="w")
 
@@ -186,7 +190,7 @@ class ControllerSimulator:
                 headers,
                 text,
                 font=ctk.CTkFont(size=12, weight="bold"),
-                text_color=self._color(tema.TEKS_SEKUNDER),
+                text_color=tema.TEKS_SEKUNDER,
                 anchor="w",
             ).grid(row=0, column=column, sticky="ew", padx=(0, 10))
 
@@ -213,14 +217,14 @@ class ControllerSimulator:
             width=54,
             height=46,
             corner_radius=10,
-            fg_color=self._color(tema.NILAI_A_BG),
+            fg_color=tema.NILAI_A_BG,
         )
         self.grade.pack_propagate(False)
         self.grade.pack(side="left", padx=(0, 14))
         self.grade_label = ctk.CTkLabel(
             self.grade,
             text="-",
-            text_color=self._color(tema.NILAI_A_TEKS),
+            text_color=tema.NILAI_A_TEKS,
             font=ctk.CTkFont(size=14, weight="bold"),
         )
         self.grade_label.pack(expand=True)
@@ -243,12 +247,12 @@ class ControllerSimulator:
             self.progress_area,
             "",
             font=ctk.CTkFont(size=10),
-            text_color=self._color(tema.TEKS_SEKUNDER),
+            text_color=tema.TEKS_SEKUNDER,
         )
         self.progress = ctk.CTkFrame(
             self.progress_area,
             height=12,
-            fg_color=self._color(tema.GRAFIK_GRID),
+            fg_color=tema.GRAFIK_GRID,
             corner_radius=6,
         )
         self.progress.place(relx=0, rely=1, relwidth=1, anchor="sw")
@@ -266,16 +270,17 @@ class ControllerSimulator:
                 height=30,
                 command=lambda selected=value: self.preset(selected),
                 fg_color="transparent",
-                hover_color=self._color(tema.KARTU_IPK),
+                hover_color=tema.KARTU_IPK,
                 border_width=1,
-                border_color=self._color(tema.GRAFIK_GRID),
-                text_color=self._color(tema.TEKS_UTAMA),
+                border_color=tema.GRAFIK_GRID,
+                text_color=tema.TEKS_UTAMA,
             ).pack(side="left", padx=(0, 8))
 
         self.sliders_container = ctk.CTkFrame(slider_panel, fg_color="transparent")
         self.sliders_container.pack(fill="x")
 
     def render(self):
+        self.mode = self.app.mode_tema
         self.sks_entry.delete(0, "end")
         self.sks_entry.insert(0, str(self.state.get("sks", 3.0)))
         self.target_menu.set(self.state.get("target_huruf", "A"))
@@ -293,16 +298,16 @@ class ControllerSimulator:
             row_frame.pack(fill="x", pady=3)
             self._configure_component_columns(row_frame)
 
-            name_entry = ctk.CTkEntry(row_frame, placeholder_text="Nama komponen", width=160)
+            name_entry = self._entry(row_frame, placeholder_text="Nama komponen", width=160)
             name_entry.insert(0, str(component.get("nama", "")))
             name_entry.grid(row=0, column=0, sticky="ew", padx=(0, 10))
 
-            weight_entry = ctk.CTkEntry(row_frame, placeholder_text="0", width=100)
+            weight_entry = self._entry(row_frame, placeholder_text="0", width=100)
             weight_entry.insert(0, str(component.get("bobot", 0)))
             weight_entry.grid(row=0, column=1, sticky="ew", padx=(0, 10))
 
             fixed_value = component.get("nilai_fix")
-            grade_entry = ctk.CTkEntry(row_frame, placeholder_text="", width=220)
+            grade_entry = self._entry(row_frame, placeholder_text="", width=220)
             if fixed_value is not None:
                 grade_entry.insert(0, str(fixed_value))
             grade_entry.grid(row=0, column=2, sticky="ew", padx=(0, 10))
@@ -324,9 +329,9 @@ class ControllerSimulator:
                 width=32,
                 height=28,
                 corner_radius=6,
-                fg_color=self._color(tema.TOMBOL_HAPUS_TEKS),
-                hover_color=self._color(tema.TOMBOL_BAHAYA_HOVER),
-                text_color=self._color(tema.TEKS_TERANG),
+                fg_color=tema.TOMBOL_HAPUS_TEKS,
+                hover_color=tema.TOMBOL_BAHAYA_HOVER,
+                text_color=tema.TEKS_TERANG,
                 command=lambda item=component: self.remove(item),
             ).grid(row=0, column=3, sticky="w")
 
@@ -343,12 +348,12 @@ class ControllerSimulator:
             label = self._label(row, "", width=155, anchor="w", font=ctk.CTkFont(size=12))
             label.grid(row=0, column=0, padx=(0, 8), sticky="w")
 
-            field = ctk.CTkEntry(row, width=72, height=26)
+            field = self._entry(row, width=72, height=26)
             field.grid(row=0, column=2, padx=(10, 0))
 
-            warna_komponen = self._color(
-                tema.WARNA_KOMPONEN[len(self.slider_rows) % len(tema.WARNA_KOMPONEN)]
-            )
+            warna_komponen = tema.WARNA_KOMPONEN[
+                len(self.slider_rows) % len(tema.WARNA_KOMPONEN)
+            ]
             slider = ctk.CTkSlider(
                 row,
                 from_=0,
@@ -380,7 +385,7 @@ class ControllerSimulator:
 
     def _set_entry_error(self, entry, invalid):
         entry.configure(
-            border_color=self._color(tema.STATUS_BAHAYA if invalid else tema.GRAFIK_GRID)
+            border_color=tema.STATUS_BAHAYA if invalid else tema.GRAFIK_GRID
         )
 
     def _changed(self, _=None):
@@ -511,7 +516,7 @@ class ControllerSimulator:
         valid_weight = abs(total_weight - 100.0) < 0.001
         self.weight_label.configure(
             text=f"Total Bobot: {total_weight:.2f}% / 100%",
-            text_color=self._color(tema.STATUS_AMAN if valid_weight else tema.STATUS_BAHAYA),
+            text_color=tema.STATUS_AMAN if valid_weight else tema.STATUS_BAHAYA,
         )
 
         _, _, score, maximum = hitung(components)
@@ -521,10 +526,10 @@ class ControllerSimulator:
 
         self.score.configure(text=f"{score:.2f}".replace(".", ","))
         grade_bg, grade_text = self._grade_colors(grade)
-        self.grade.configure(fg_color=self._color(grade_bg))
+        self.grade.configure(fg_color=grade_bg)
         self.grade_label.configure(
             text=grade,
-            text_color=self._color(grade_text),
+            text_color=grade_text,
         )
 
         if target > maximum:
@@ -538,7 +543,7 @@ class ControllerSimulator:
             warna_delta = tema.STATUS_WASPADA
         self.delta.configure(
             text=message.replace(".", ","),
-            text_color=self._color(warna_delta),
+            text_color=warna_delta,
         )
         self._update_progress(components, total_weight, target)
 
@@ -565,7 +570,7 @@ class ControllerSimulator:
             fraction = kontribusi / skala_penuh
             if fraction <= 0:
                 continue
-            warna_segmen = self._color(tema.WARNA_KOMPONEN[index % len(tema.WARNA_KOMPONEN)])
+            warna_segmen = tema.WARNA_KOMPONEN[index % len(tema.WARNA_KOMPONEN)]
             ctk.CTkFrame(
                 self.progress,
                 fg_color=warna_segmen,
@@ -586,14 +591,10 @@ class ControllerSimulator:
         ctk.CTkFrame(
             self.progress,
             width=2,
-            fg_color=self._color(tema.GRAFIK_LABEL),
+            fg_color=tema.GRAFIK_LABEL,
             corner_radius=0,
         ).place(relx=posisi_target, rely=0, relheight=1, anchor="n")
 
     def refresh_tema(self):
         self.mode = self.app.mode_tema
-        self.root.destroy()
-        self.rows = []
-        self.slider_rows = []
-        self._build()
-        self.render()
+        self._refresh()
