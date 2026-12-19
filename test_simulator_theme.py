@@ -2,11 +2,23 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
+import main
 import simulator
 import tema
 
 
 class TestSimulatorTheme(unittest.TestCase):
+    def test_theme_button_icons_are_drawn_on_transparent_images(self):
+        app = SimpleNamespace(mode_tema="dark")
+        with patch("main.ctk.CTkImage", side_effect=lambda **kwargs: kwargs):
+            sun = main.AplikasiMalacsi._buat_ikon_tema(app, "sun")["light_image"]
+            moon = main.AplikasiMalacsi._buat_ikon_tema(app, "moon")["light_image"]
+
+        self.assertEqual(sun.size, (32, 32))
+        self.assertEqual(sun.getpixel((16, 16)), (255, 255, 255, 255))
+        self.assertEqual(moon.getpixel((8, 16)), (255, 255, 255, 255))
+        self.assertEqual(moon.getpixel((16, 16)), (0, 0, 0, 0))
+
     def test_dark_palette_uses_requested_colors_and_preserves_light_colors(self):
         palette = {
             "SIDEBAR": ("#1B2A4E", "#0B1220"),

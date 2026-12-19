@@ -7,7 +7,7 @@ import traceback
 from tkinter import messagebox, Canvas, filedialog
 
 import customtkinter as ctk
-from PIL import Image, ImageTk
+from PIL import Image, ImageDraw, ImageTk
 from tkcalendar import DateEntry
 
 import logic
@@ -281,9 +281,13 @@ class AplikasiMalacsi(ctk.CTk):
             btn.grid(row=i, column=0, padx=20, pady=5, sticky="ew")
             self.sidebar_buttons[kunci] = btn
 
+        self.ikon_mode_terang = self._buat_ikon_tema("sun")
+        self.ikon_mode_gelap = self._buat_ikon_tema("moon")
         self.btn_tema = ctk.CTkButton(
             self.sidebar_frame,
-            text="☀️ Mode Terang" if self.mode_tema == "dark" else "🌙 Mode Gelap",
+            text="Mode Terang" if self.mode_tema == "dark" else "Mode Gelap",
+            image=self.ikon_mode_terang if self.mode_tema == "dark" else self.ikon_mode_gelap,
+            compound="left",
             anchor="w",
             corner_radius=8,
             fg_color="transparent",
@@ -371,12 +375,41 @@ class AplikasiMalacsi(ctk.CTk):
             self.simpan_planner()
         return "break"
 
+    def _buat_ikon_tema(self, jenis):
+        warna = tema.warna_aktif(tema.TEKS_TERANG, self.mode_tema)
+        gambar = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+        gambar_draw = ImageDraw.Draw(gambar)
+
+        if jenis == "sun":
+            gambar_draw.ellipse((10, 10, 22, 22), fill=warna)
+            for x1, y1, x2, y2 in (
+                (16, 2, 16, 7),
+                (16, 25, 16, 30),
+                (2, 16, 7, 16),
+                (25, 16, 30, 16),
+                (6, 6, 9, 9),
+                (23, 23, 26, 26),
+                (23, 6, 26, 9),
+                (6, 23, 9, 26),
+            ):
+                gambar_draw.line((x1, y1, x2, y2), fill=warna, width=2)
+        else:
+            gambar_draw.ellipse((5, 4, 27, 27), fill=warna)
+            gambar_draw.ellipse((13, 0, 32, 19), fill=(0, 0, 0, 0))
+
+        return ctk.CTkImage(
+            light_image=gambar,
+            dark_image=gambar,
+            size=(16, 16),
+        )
+
     def toggle_mode_tema(self):
         """Mengganti tampilan antara Mode Terang dan Mode Gelap secara langsung."""
         self.mode_tema = "dark" if self.mode_tema == "light" else "light"
         ctk.set_appearance_mode(self.mode_tema)
         self.btn_tema.configure(
-            text="☀️ Mode Terang" if self.mode_tema == "dark" else "🌙 Mode Gelap"
+            text="Mode Terang" if self.mode_tema == "dark" else "Mode Gelap",
+            image=self.ikon_mode_terang if self.mode_tema == "dark" else self.ikon_mode_gelap,
         )
         self._buat_maskot_gambar()
         if self.halaman_aktif == "home":
