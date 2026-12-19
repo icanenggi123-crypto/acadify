@@ -140,14 +140,13 @@ def resource_path(relative_path):
 
 
 class ScrollFrameMulus(ctk.CTkScrollableFrame):
-    """CTkScrollableFrame dengan buffer scroll mousewheel halus dan dukungan keyboard."""
+    """CTkScrollableFrame dengan dukungan scroll keyboard."""
 
     _semua_instance = []
     _key_bound = False
 
     def __init__(self, master, **kwargs):
         super().__init__(master, **kwargs)
-        self._scroll_buffer = 0.0
         self._parent_canvas.configure(yscrollincrement=4)
         ScrollFrameMulus._semua_instance.append(self)
 
@@ -158,34 +157,6 @@ class ScrollFrameMulus(ctk.CTkScrollableFrame):
             root.bind("<Prior>", lambda e: ScrollFrameMulus._scroll_keyboard(-1, "pages"), add="+")
             root.bind("<Next>", lambda e: ScrollFrameMulus._scroll_keyboard(1, "pages"), add="+")
             ScrollFrameMulus._key_bound = True
-
-    def _mouse_wheel_all(self, event):
-        if not self.winfo_viewable():
-            return
-        widget = self.winfo_containing(event.x_root, event.y_root)
-        milik_ini = False
-        while widget is not None:
-            if widget in (self, self._parent_canvas, self._parent_frame):
-                milik_ini = True
-                break
-            widget = getattr(widget, "master", None)
-
-        if not milik_ini or self._parent_canvas.yview() == (0.0, 1.0):
-            return
-
-        if sys.platform == "darwin":
-            delta = -event.delta * 4.0
-        elif abs(event.delta) < 60:
-            arah = -1.0 if event.delta > 0 else 1.0
-            delta = arah * max(3.0, abs(event.delta) / 2.0)
-        else:
-            delta = -event.delta / 12.0
-
-        self._scroll_buffer += delta
-        langkah = int(self._scroll_buffer)
-        if langkah != 0:
-            self._parent_canvas.yview_scroll(langkah, "units")
-            self._scroll_buffer -= langkah
 
     @classmethod
     def _scroll_keyboard(cls, jumlah, satuan):
@@ -1073,21 +1044,21 @@ class AplikasiMalacsi(ctk.CTk):
         self.simpan_planner()
         self.muat_ulang_planner()
 
-    def hapus_tugas(self, tugas_id):
-        for t in self.state_tugas:
-            if t.get("id") == tugas_id:
-                gcal_sync.hapus_event_async(t.get("gcal_event_id"))
+    def _hapus_item_planner(self, items, item_id):
+        for item in items:
+            if item.get("id") == item_id:
+                gcal_sync.hapus_event_async(item.get("gcal_event_id"))
                 break
-        self.state_tugas = [t for t in self.state_tugas if t.get("id") != tugas_id]
+
+        return [item for item in items if item.get("id") != item_id]
+
+    def hapus_tugas(self, tugas_id):
+        self.state_tugas = self._hapus_item_planner(self.state_tugas, tugas_id)
         self.simpan_planner()
         self.muat_ulang_planner()
 
     def hapus_ujian(self, ujian_id):
-        for u in self.state_ujian:
-            if u.get("id") == ujian_id:
-                gcal_sync.hapus_event_async(u.get("gcal_event_id"))
-                break
-        self.state_ujian = [u for u in self.state_ujian if u.get("id") != ujian_id]
+        self.state_ujian = self._hapus_item_planner(self.state_ujian, ujian_id)
         self.simpan_planner()
         self.muat_ulang_planner()
 
