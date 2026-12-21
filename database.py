@@ -12,6 +12,7 @@ def _folder_data():
     return os.path.dirname(os.path.abspath(__file__))
 
 FILE_DATA = os.path.join(_folder_data(), "data_malacsi.json")
+print("LOKASI DATABASE ACADIFY:", FILE_DATA)
 
 
 def _migrasikan_data_lama():

@@ -1,0 +1,255 @@
+{
+    "nama": "ican enggi",
+    "riwayat": {
+        "Semester 1": [
+            {
+                "nama": "Landasan Matematika",
+                "sks": 4,
+                "nilai": "D"
+            },
+            {
+                "nama": "Aljabar Linear Elementer",
+                "sks": 3,
+                "nilai": "A-"
+            },
+            {
+                "nama": "Geometri Analitik Datar",
+                "sks": 3,
+                "nilai": "B"
+            },
+            {
+                "nama": "Kalkulus Diferensial",
+                "sks": 3,
+                "nilai": "D"
+            },
+            {
+                "nama": "Pendidikan Agama",
+                "sks": 2,
+                "nilai": "A"
+            },
+            {
+                "nama": "Pendidikan Kewarganegaraan",
+                "sks": 2,
+                "nilai": "A-"
+            },
+            {
+                "nama": "Pendidikan Pancasila",
+                "sks": 2,
+                "nilai": "A-"
+            }
+        ],
+        "Semester 2": [
+            {
+                "nama": "Teologi Moral / Filsafat Moral",
+                "sks": 2,
+                "nilai": "A-"
+            },
+            {
+                "nama": "Aljabar Linear",
+                "sks": 4,
+                "nilai": "D"
+            },
+            {
+                "nama": "Teori Bilangan",
+                "sks": 3,
+                "nilai": "D"
+            },
+            {
+                "nama": "Matematika Diskret",
+                "sks": 4,
+                "nilai": "E"
+            },
+            {
+                "nama": "Geometri Analitik Ruang",
+                "sks": 3,
+                "nilai": "B+"
+            },
+            {
+                "nama": "Kalkulus Integral",
+                "sks": 4,
+                "nilai": "D"
+            }
+        ]
+    },
+    "tugas": [
+        {
+            "id": "0984a42c",
+            "judul": "nnn",
+            "matkul": "fjtjtr",
+            "deadline": "2026-12-01",
+            "selesai": false,
+            "tanggal_selesai": null,
+            "gcal_event_id": "s2ftuhpk5939vjb152mbkv8g5s"
+        },
+        {
+            "id": "b8615ddf",
+            "judul": "makan makan",
+            "matkul": "Kuliah Kerja Nyata (KKN)",
+            "deadline": "2026-12-03",
+            "selesai": false,
+            "tanggal_selesai": null,
+            "gcal_event_id": "ro9mqj6pppid99kc6qi5fb014c"
+        },
+        {
+            "id": "0f9213a2",
+            "judul": "kk",
+            "matkul": "Formasi Cerdas Humanis 1",
+            "deadline": "2026-12-07",
+            "selesai": false,
+            "tanggal_selesai": null,
+            "gcal_event_id": "3kfnejgvj656nph0h2kmbrfvt4"
+        },
+        {
+            "id": "7f7b4464",
+            "judul": "test",
+            "matkul": "Kalkulus Peubah Banyak",
+            "deadline": "2026-12-13",
+            "selesai": false,
+            "tanggal_selesai": null,
+            "gcal_event_id": "29ta50nhl7vqdji39lo5mr2bl0"
+        }
+    ],
+    "ujian": [
+        {
+            "id": "ad589e92",
+            "matkul": "rhtrhtrjtrj",
+            "jenis": "UTS",
+            "tanggal": "2026-12-01",
+            "jam": "08:00"
+        },
+        {
+            "id": "9c462a5d",
+            "matkul": "Teori Peluang",
+            "jenis": "UTS",
+            "tanggal": "2026-12-01",
+            "jam": "14:00"
+        }
+    ],
+    "checkin": [
+        "2026-11-30",
+        "2026-12-01",
+        "2026-12-04",
+        "2026-12-07",
+        "2026-12-13",
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19"
+    ],
+    "catatan": "hari yg melelahkan best",
+    "ipk_hidden": false,
+    "appearance_mode": "light",
+    "simulasi_matkul": [
+        {
+            "id": "sim_f2715f40",
+            "matkul": "Mata Kuliah Baru",
+            "sks": 3,
+            "target_huruf": "A",
+            "komponen": [
+                {
+                    "nama": "Tugas",
+                    "bobot": 25.0,
+                    "nilai_fix": 60,
+                    "nilai_simulasi": 75.0
+                },
+                {
+                    "nama": "USIP",
+                    "bobot": 25.0,
+                    "nilai_fix": null,
+                    "nilai_simulasi": 75.0
+                },
+                {
+                    "nama": "UTS",
+                    "bobot": 25.0,
+                    "nilai_fix": 43,
+                    "nilai_simulasi": 75.0
+                },
+                {
+                    "nama": "UAS",
+                    "bobot": 25.0,
+                    "nilai_fix": null,
+                    "nilai_simulasi": 75.0
+                }
+            ]
+        },
+        {
+            "id": "sim_d5eb151e",
+            "matkul": "Mata Kuliah Baru",
+            "sks": 3,
+            "target_huruf": "A",
+            "komponen": []
+        },
+        {
+            "id": "sim_b30f8bd5",
+            "matkul": "Mata Kuliah Baru",
+            "sks": 3,
+            "target_huruf": "A",
+            "komponen": []
+        },
+        {
+            "id": "sim_441990ec",
+            "matkul": "Aljabar Linear",
+            "sks": 3,
+            "target_huruf": "A",
+            "komponen": [
+                {
+                    "nama": "uas",
+                    "bobot": 0,
+                    "nilai_fix": null,
+                    "nilai_simulasi": 100.0
+                },
+                {
+                    "nama": "uts",
+                    "bobot": 0.0,
+                    "nilai_fix": null,
+                    "nilai_simulasi": 75.0
+                },
+                {
+                    "nama": "usip",
+                    "bobot": 0.0,
+                    "nilai_fix": null,
+                    "nilai_simulasi": 75.0
+                },
+                {
+                    "nama": "tugas",
+                    "bobot": 0.0,
+                    "nilai_fix": null,
+                    "nilai_simulasi": 75.0
+                }
+            ]
+        }
+    ],
+    "simulasi_bebas": {
+        "sks": 3,
+        "target_huruf": "A",
+        "komponen": [
+            {
+                "nama": "Tugas",
+                "bobot": 25.0,
+                "nilai_fix": null,
+                "nilai_simulasi": 100.0
+            },
+            {
+                "nama": "USIP",
+                "bobot": 25.0,
+                "nilai_fix": null,
+                "nilai_simulasi": 77.6
+            },
+            {
+                "nama": "UTS",
+                "bobot": 25.0,
+                "nilai_fix": null,
+                "nilai_simulasi": 60.0
+            },
+            {
+                "nama": "UAS",
+                "bobot": 25.0,
+                "nilai_fix": null,
+                "nilai_simulasi": 83.2
+            }
+        ]
+    },
+    "nama_lengkap": "Rikardus Icandri Enggi",
+    "nim": "253114005",
+    "target_ipk": "3.50"
+}

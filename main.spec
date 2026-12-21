@@ -1,11 +1,17 @@
 # -*- mode: python ; coding: utf-8 -*-
 
+# Build one-file ACADIFY. credentials.json is the OAuth client configuration;
+# do not include token.json in this build.
 
 a = Analysis(
     ['main.py'],
     pathex=[],
     binaries=[],
-    datas=[('maskot.png', '.'), ('acadify.ico', '.')],
+    datas=[
+        ('maskot.png', '.'),
+        ('acadify.ico', '.'),
+        ('credentials.json', '.'),
+    ],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},
@@ -22,7 +28,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name='main',
+    name='Acadify',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
